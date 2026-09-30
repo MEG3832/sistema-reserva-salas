@@ -1,4 +1,4 @@
-:root {
+:root { /* Paleta de cores */ 
   --primary: #4a6bdf;
   --secondary: #6c5ce7;
   --accent: #00cec9;
@@ -10,30 +10,32 @@
   --event-panel-bg: #f8f9fa;
 }
 
-* {
+* { /* Retira as margens e espaçamento padrões de tudo (*) */
   box-sizing: border-box;
   margin: 0;
   padding: 0;
 }
 
 body {
-  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-  display: flex;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; /* Fonte de texto */
+  display: flex;  /* Alinha exatamente no meio */ 
   justify-content: center;
   align-items: center;
   min-height: 100vh;
-  background: linear-gradient(135deg, #f5f7fa 0%, #dfe6e9 100%);
+  background: linear-gradient(135deg, #f5f7fa 0%, #dfe6e9 100%);  /* Cria um gradiente suave no fundo */
   padding: 20px;
 }
 
-.container {
+.container {  /* Organiza a caixa que abraça o calendário e o painel de eventos */
   display: flex;
   flex-direction: column;
-  gap: 20px;
+  gap: 20px;  /* Dá um respiro entre eles */
   max-width: 900px;
   width: 100%;
 }
 
+/* Se a tela do computador/celular for maior que 768 pixels (telas de computador ou tablets maiores),
+ coloque o calendário e o painel lado a lado (row) em vez de um em cima do outro */
 @media (min-width: 768px) {
   .container {
     flex-direction: row;
@@ -43,8 +45,8 @@ body {
 
 .calendar-container {
   background: white;
-  border-radius: 20px;
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+  border-radius: 20px;  /* Deixa as bordas arredondadas */
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1); /* Cria uma sombra sutil ao redor do calendário */
   width: 100%;
   max-width: 400px;
   overflow: hidden;
@@ -59,7 +61,7 @@ body {
 }
 
 .calendar-header {
-  background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+  background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);  /* Cria um lee gradiente */
   color: white;
   padding: 1.5rem;
   text-align: center;
@@ -139,11 +141,11 @@ body {
 }
 
 .day {
-  aspect-ratio: 1;
-  display: flex;
+  aspect-ratio: 1;  /* garante que cada data seja um quadrado */
+  display: flex;  
   align-items: center;
   justify-content: center;
-  border-radius: 50%;
+  border-radius: 50%; /* Faz círculos perfeitos */
   cursor: pointer;
   transition: all 0.3s ease;
   position: relative;
@@ -151,7 +153,7 @@ body {
   color: var(--dark);
 }
 
-.day:hover {
+.day:hover {  /* : hover indica que o estilo deve ser aplicado apenas quando o mouse estiver em cima da classe */
   background: rgba(74, 107, 223, 0.1);
   transform: scale(1.1);
 }
@@ -180,7 +182,8 @@ body {
   opacity: 0.5;
 }
 
-.day.has-events::after {
+/* ::after cria o elemento em cima do conteúdo e ::before cria embaixo */
+.day.has-events::after { /* Cria elementos visuais decorativos "do além" usando apenas CSS. */
   content: '';
   position: absolute;
   bottom: 5px;

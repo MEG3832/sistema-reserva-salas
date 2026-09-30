@@ -1,5 +1,5 @@
-document.addEventListener('DOMContentLoaded', function() {
-  const monthYearEl = document.getElementById('month-year');
+document.addEventListener('DOMContentLoaded', function() {  // Espera a inicializa~]ao do HTML
+  const monthYearEl = document.getElementById('month-year');  // Pega a varável pelo HMTL
   const daysEl = document.getElementById('days');
   const prevMonthBtn = document.getElementById('prev-month');
   const nextMonthBtn = document.getElementById('next-month');
@@ -8,11 +8,11 @@ document.addEventListener('DOMContentLoaded', function() {
   const eventDateEl = document.getElementById('event-date');
   const eventListEl = document.getElementById('event-list');
   
-  let currentDate = new Date();
+  let currentDate = new Date(); // Cria uma variável para o dia atual
   let selectedDate = null;
   
   // Sample events data
-  const events = {
+  const events = {  // Dicionário. Vamos mudar pra SQL!
     '2025-9-15': [
       { time: '10:00 AM', text: 'Team meeting' },
       { time: '02:30 PM', text: 'Project review' }
@@ -37,6 +37,9 @@ document.addEventListener('DOMContentLoaded', function() {
   };
   
   // Render calendar
+  /* Faz os cálculos matemáticos das datas. Descobre qual é o primeiro e o último dia do mês atual,
+   qual dia da semana o mês começa (para saber se o dia 1 cai na segunda, terça, etc.) e quantos dias
+   faltam para preencher o final da tabela.*/
   function renderCalendar() {
     const firstDay = new Date(
       currentDate.getFullYear(),
@@ -60,7 +63,7 @@ document.addEventListener('DOMContentLoaded', function() {
     const lastDayIndex = lastDay.getDay();
     const nextDays = 7 - lastDayIndex - 1;
     
-    const months = [
+    const months = [  // Transforma o número do mês atual em um nome
       "January", "February", "March", "April", "May", "June",
       "July", "August", "September", "October", "November", "December"
     ];
@@ -70,6 +73,7 @@ document.addEventListener('DOMContentLoaded', function() {
     let days = "";
     
     // Previous month days
+    // Desenha os dias por um loops
     for (let x = firstDayIndex; x > 0; x--) {
       const prevDate = prevLastDay.getDate() - x + 1;
       const dateKey = `${currentDate.getFullYear()}-${currentDate.getMonth()}-${prevDate}`;
@@ -112,6 +116,8 @@ document.addEventListener('DOMContentLoaded', function() {
         dayClass += ' has-events';
       }
       
+      /* Injeta todo esse monte de código HTML gerado automaticamente (os números de 1 a 31) dentro da
+       caixa <div id="days"></div> que estava vazia no HTML */
       days += `<div class="${dayClass}" data-date="${dateKey}">${i}</div>`;
     }
     
