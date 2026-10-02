@@ -1,3 +1,5 @@
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,200..800;1,200..800&display=swap');
+
 :root { /* Paleta de cores */ 
   --primary: #4a6bdf;
   --secondary: #6c5ce7;
@@ -14,6 +16,7 @@
   box-sizing: border-box;
   margin: 0;
   padding: 0;
+  font-family: "Plus Jakarta Sans", sans-serif;
 }
 
 body {
@@ -29,7 +32,7 @@ body {
 .container {  /* Organiza a caixa que abraça o calendário e o painel de eventos */
   display: flex;
   flex-direction: column;
-  gap: 20px;  /* Dá um respiro entre eles */
+  gap: 100px;  /* Dá um respiro entre eles */
   max-width: 900px;
   width: 100%;
 }
@@ -56,7 +59,7 @@ body {
 }
 
 .calendar-container:hover {
-  transform: translateY(-5px);
+  transform: translateY(-4px);
   box-shadow: 0 15px 35px rgba(0, 0, 0, 0.15);
 }
 
@@ -168,7 +171,7 @@ body {
   background: var(--selected);
   color: white;
   font-weight: bold;
-  animation: pop 0.3s ease;
+  animation:alternate 0.3s ease;
 }
 
 @keyframes pop {
@@ -234,6 +237,9 @@ body {
   width: 100%;
   max-width: 450px;
   height: fit-content;
+  display: flex;  /*Só posso usar os comandos de baixo por causa desse aqui*/
+  flex-direction: column; 
+  justify-content: space-between; /*Coloca o primeiro elemento no header e o último no footer, de forma que o resto fica no meio*/
 }
 
 .event-header {
@@ -254,6 +260,7 @@ body {
 .event-list {
   max-height: 350px;
   overflow-y: auto;
+  flex-grow: 1; /*Faz o elemnto crescer e ocupar todo o espaço vazio disponível que sobrou no container flexível*/
 }
 
 .event-item {
@@ -301,6 +308,98 @@ body {
   font-size: 1.2rem;
   color: var(--accent);
   margin-right: 10px;
+}
+
+.event-panel-footer {
+  padding-top: 15px;  /* Espaçamento interno na parte superior */
+  border-top: 1px solid #eaeaea;  /* Desenha uma linha fina */
+  margin-top: 15px; /* Espaçamento externo na parte superior do rodapé. Isso afasta o rodapé inteiro (junto com a linha e o botão) */
+}
+
+.reserve-btn {
+  width:100%;
+  padding: 12px;
+  background:linear-gradient(135deg, var(--accent) 0%, #00b894 100%);;
+  color: white;
+  border: none;
+  border-radius: 20px;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;  /* Muda o formato do cursos quando passa por cima de reserve-btn */
+}
+
+.reserve-btn:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 5px 15px rgba(0, 206, 201, 0.3);
+  transition: all 0.3s ease;
+}
+
+dialog::backdrop {
+  background-color: rgba(0, 0, 0, 0.35);
+}
+
+#reserve-modal {
+  border: none;
+  width: 600px;
+  border-radius: 20px;
+  padding: 20px;
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+}
+
+.reserve-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 30px;
+}
+
+.reserve-title {
+  font-size: 30px;
+  font-weight: 650;
+  color: var(--primary);
+}
+
+.close-modal {
+  position: relative;
+  top: -7px;
+  margin-right: 3px;
+  cursor: pointer;
+  border: none;
+  background-color: transparent;
+  color: #9ca3af;
+  font-size: 20px;
+}
+
+.reserve-body {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.input-group {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.input-group label {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--secondary);
+}
+
+.input-group input {
+  border: none;
+  background: rgba(74, 107, 223, 0.1);
+  border-radius: 20px;
+  padding: 10px 16px;
+}
+
+.input-group input:focus {
+    outline: 1px solid var(--primary);
 }
 
 @media (max-width: 767px) {

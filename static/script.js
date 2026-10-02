@@ -1,5 +1,5 @@
-document.addEventListener('DOMContentLoaded', function() {  // Espera a inicializa~]ao do HTML
-  const monthYearEl = document.getElementById('month-year');  // Pega a varável pelo HMTL
+document.addEventListener('DOMContentLoaded', function() {  // Espera a inicialização do HTML
+  const monthYearEl = document.getElementById('month-year');  // Pega a variável pelo HTML
   const daysEl = document.getElementById('days');
   const prevMonthBtn = document.getElementById('prev-month');
   const nextMonthBtn = document.getElementById('next-month');
@@ -7,6 +7,8 @@ document.addEventListener('DOMContentLoaded', function() {  // Espera a iniciali
   const eventPanel = document.getElementById('event-panel');
   const eventDateEl = document.getElementById('event-date');
   const eventListEl = document.getElementById('event-list');
+  const openButtons = document.querySelectorAll('.open-modal');
+  const closeButtons = document.querySelectorAll('.close-modal');
   
   let currentDate = new Date(); // Cria uma variável para o dia atual
   let selectedDate = null;
@@ -202,6 +204,24 @@ document.addEventListener('DOMContentLoaded', function() {  // Espera a iniciali
     showEvents(dateStr);
   });
   
+  openButtons.forEach(button => {
+    button.addEventListener('click', () => {
+      const modalId = button.getAttribute('data-modal');
+      const modal = document.getElementById(modalId);
+
+      modal.showModal();
+    });
+  });
+
+  closeButtons.forEach(button => {
+    button.addEventListener('click', () => {
+      const modalId = button.getAttribute('data-modal');
+      const modal = document.getElementById(modalId);
+
+      modal.close();
+    });
+  });
+
   // Initialize calendar
   renderCalendar();
 });
