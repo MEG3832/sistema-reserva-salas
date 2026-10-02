@@ -17,3 +17,7 @@ voltar e remover a pasta do crow pq n precisa mais e é pesada pkrl
 cd .. && rm -rf Crow
 
 dai só dar um git clone no nosso repositorio e cd sistema-reserva-sala
+
+ah, e pra compilar é assim:
+g++ main.cpp
+./a.out
