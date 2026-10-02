@@ -8,11 +8,11 @@ using namespace json;
 void fazcoisas(SimpleApp &app){
     
     /*
-    Seguinte, quando temos CROW_ROUTE, assuma que ele é uma "funcão"(vou chamar de funcao daq pra frente),
+    Seguinte, quando temos CROW_ROUTE, assuma que ele é uma "funcão"(vou chamar de funcaoCROW daq pra frente),
     ou seja, pega o pedido do site, carrega, deleta, ou faz alguma coisa, e então retorna.
    
-      O " ([](){ " no comeco das funcoes é uma funcao lambda que usamos em programacao competitiva, 
-      meio q uma funcao embutida dentro da sua outra funcao, entao fica mais fácil de declarar e usar as coisas.
+      O " ([](){ " no comeco das funcoesCROW é uma funcao lambda que usamos em programacao competitiva, 
+      meio q uma funcao embutida dentro da outra funcao, entao fica mais fácil de declarar e usar as coisas.
     dentro de [] temos os parametros da funcao de fora, pra conseguir usar eles
     dentro de () temos os parametros que a chamada da funcao vai passar pra ela
         é isso.
