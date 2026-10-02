@@ -1,1 +1,8 @@
-venv/
+servidor
+a.out
+*.o
+build/
+Crow/
+
+.vscode/
+.idea/
