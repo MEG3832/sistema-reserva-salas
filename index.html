@@ -94,33 +94,35 @@
           <label for="nome">
             Nome
           </label>
-          <input type="nome" id="nome" name="nome" placeholder="Digite seu nome completo">
-      </div>
+          <input type="text" id="nome" name="nome" placeholder="Digite seu nome completo" required>
+        </div>
       <div class="input-group">
           <label for="turma">
             Turma
           </label>
-          <input type="turma" id="turma" name="turma" placeholder="Digite a turma que usará a sala">
+          <input type="text" id="turma" name="turma" placeholder="Digite a turma que usará a sala" required>
       </div>
-      <div class="input-group">
-          <label for="hr_in">
-            Horário de início
+      <div class="reserve-row">
+        <div class="input-group">
+            <label for="hr_in">
+              Horário de início
+            </label>
+            <input type="time" id="hr_in" name="hr_in" placeholder="Digite o horário de início do uso" required>
+        </div>
+        <div class="input-group">
+          <label for="hr_fim">
+            Horário de fim
           </label>
-          <input type="hr_in" id="hr_in" name="hr_in" placeholder="Digite o horário de início do uso">
-      </div>
-      <div class="input-group">
-        <label for="hr_fim">
-          Horário de fim
-        </label>
-        <input type="hr_fim" id="hr_fim" name="hr_fim" placeholder="Digite o horário de fim do uso">
+          <input type="time" id="hr_fim" name="hr_fim" required>
+        </div>
       </div>
       <div class="input-group">
         <label for="objetivo">
           Objetivo
         </label>
-        <input type="objetivo" id="objetivo" name="objetivo" placeholder="Resuma aqui o objetivo do uso">
+        <textarea type="text" id="objetivo" name="objetivo" placeholder="Resuma o objetivo de uso" required></textarea>
       </div>
-      <button id="salvar-btn">
+      <button class="salvar-btn" id="salvar-btn" data-modal="reserve-modal">
         Salvar
       </button>
     </dialog>

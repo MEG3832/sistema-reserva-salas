@@ -3,6 +3,7 @@
 :root { /* Paleta de cores */ 
   --primary: #4a6bdf;
   --secondary: #6c5ce7;
+  --third: #f7f5ff;
   --accent: #00cec9;
   --light: #f8f9fa;
   --dark: #2d3436;
@@ -46,6 +47,7 @@ body {
   }
 }
 
+/* ========================= Calendário ========================= */
 .calendar-container {
   background: white;
   border-radius: 20px;  /* Deixa as bordas arredondadas */
@@ -125,7 +127,7 @@ body {
   display: grid;
   grid-template-columns: repeat(7, 1fr);
   padding: 0.5rem 1rem;
-  background: rgba(74, 107, 223, 0.1);
+  background: var(--third);
   font-weight: 600;
   color: var(--primary);
 }
@@ -157,7 +159,7 @@ body {
 }
 
 .day:hover {  /* : hover indica que o estilo deve ser aplicado apenas quando o mouse estiver em cima da classe */
-  background: rgba(74, 107, 223, 0.1);
+  background: var(--third);;
   transform: scale(1.1);
 }
 
@@ -228,7 +230,7 @@ body {
   gap: 5px;
 }
 
-/* Event Panel Styles */
+/* ========================= Event Panel Styles ========================= */
 .event-panel {
   background: white;
   border-radius: 20px;
@@ -326,51 +328,61 @@ body {
   font-size: 16px;
   font-weight: 600;
   cursor: pointer;  /* Muda o formato do cursos quando passa por cima de reserve-btn */
+  transition: all 0.3s ease;
 }
 
 .reserve-btn:hover {
   transform: translateY(-3px);
   box-shadow: 0 5px 15px rgba(0, 206, 201, 0.3);
-  transition: all 0.3s ease;
 }
 
+
+/* ========================= Modal de reserva de sala ========================= */
 dialog::backdrop {
   background-color: rgba(0, 0, 0, 0.35);
 }
 
 #reserve-modal {
+  background: white;
   border: none;
-  width: 600px;
+  width: 500px;
   border-radius: 20px;
   padding: 20px;
   position: fixed;
   top: 50%;
   left: 50%;
   transform: translate(-50%, -50%);
+  transition: all 0.3s ease;
+}
+
+#reserve-modal:hover {
+  transform: translate(-50%, -50%) translateY(-4px);;
+  box-shadow: 0 15px 35px rgba(0, 0, 0, 0.15);
 }
 
 .reserve-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 30px;
+  width: 96.5%;
+  margin: 5px auto 25px;
 }
 
 .reserve-title {
-  font-size: 30px;
-  font-weight: 650;
-  color: var(--primary);
+  font-size: 33px;
+  font-weight: 700;
+  color: var(--secondary);
 }
 
-.close-modal {
+.close-reserve {
   position: relative;
-  top: -7px;
+  top: -10px;
   margin-right: 3px;
   cursor: pointer;
   border: none;
   background-color: transparent;
   color: #9ca3af;
-  font-size: 20px;
+  font-size: 25px;
 }
 
 .reserve-body {
@@ -382,24 +394,77 @@ dialog::backdrop {
 .input-group {
   display: flex;
   flex-direction: column;
-  gap: 7px;
+  width: 96.5%;
+  margin: 0 auto;
+  gap: 5px;
 }
 
 .input-group label {
-  font-size: 14px;
+  font-size: 16px;
   font-weight: 500;
   color: var(--secondary);
+  text-align: left;
+  margin-bottom: 3px;
 }
 
-.input-group input {
-  border: none;
-  background: rgba(74, 107, 223, 0.1);
+.input-group input,
+.input-group textarea {
+  border: 1px solid var(--dark);
+  background:white;
   border-radius: 20px;
   padding: 10px 16px;
+  font-size: 12px;
+  color:var(--dark);
+  width: 100%;
 }
 
-.input-group input:focus {
-    outline: 1px solid var(--primary);
+.input-group input:focus,
+.input-group textarea:focus {
+    outline: 1px solid var(--dark);
+}
+
+.input-group textarea {
+    resize: none;
+    min-height: 100px;
+}
+
+.reserve-row {
+  display: flex;
+  flex-direction: row;     /* Força explicitamente a direção em linha */
+  justify-content: space-between;
+  gap: 15px;
+  width: 96.5%;
+  margin: 0 auto;
+}
+
+.reserve-row .input-group {
+  display: flex;
+  flex-direction: column;
+  flex: 1;  /* Todos ocupam o mesmo espaço */
+  width: auto;  /*Reseta o width fixo anterior*/
+  margin: 0;  /* Remove a margem centralizadora individual */
+}
+
+.salvar-btn {
+  display: block;
+  width: 96.5%;
+  padding: 12px;
+  /* Gradiente suave indo de um roxo (secondary) até a cor principal (primary) */
+  background: linear-gradient(135deg, var(--accent) 0%, #00b894 100%);  
+  color: white;
+  border: none;
+  border-radius: 20px;
+  font-size: 16px;
+  font-weight: 600;
+  margin: 6px auto 0 auto; /* Centraliza o botão no modal */
+  cursor: pointer;
+  transition: all 0.3s ease;
+  margin-bottom: 6px;
+}
+
+.salvar-btn:hover {
+  transform: translateY(-3px);  
+  box-shadow: 0 8px 20px rgba(108, 92, 231, 0.3)
 }
 
 @media (max-width: 767px) {
