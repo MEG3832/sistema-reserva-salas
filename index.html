@@ -1,5 +1,6 @@
 <!DOCTYPE html> <!-- Indica o padrão mais recente de HTML -->
 <html lang="en">  <!-- Indica que o idioma principal da página é o inglês -->
+
 <head>
   <meta charset="UTF-8">  <!-- Permite usar acentos e caracteres especiais sem quebrar o texto. -->
   <meta name="viewport" content="width=device-width, initial-scale=1.0">  <!-- Faz a página se adaptar bem a telas de celulares e computadores. -->
@@ -7,17 +8,24 @@
   <link rel="stylesheet" href="/static/styles.css"> <!-- Link pro arquivo css -->
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">  <!-- Link para uma biliotca gráfica -->
 </head>
+
 <body>  <!-- Abre o corpo visível -->
   <div class="container"> <!-- Classe principal que abraça toda a tela -->
     <div class="calendar-container">  <!-- Caixa do calendário -->
       <div class="calendar-header"> <!-- Caixa colorida no topo do calendário -->
         <div class="nav-buttons"> <!-- Caixa dos botões de navegação -->
           <!-- Botões de next e back. O JavaScript usa o id pra saber quando eles foram clicados -->
-          <button class="nav-btn" id="prev-month"><i class="fas fa-chevron-left"></i></button>
-          <button class="nav-btn" id="next-month"><i class="fas fa-chevron-right"></i></button>
+          <button class="nav-btn" id="prev-month">
+            <i class="fas fa-chevron-left"></i>
+          </button>
+          <button class="nav-btn" id="next-month">
+            <i class="fas fa-chevron-right"></i>
+          </button>
         </div>
         <!-- Caixa com o nome do mês. O JavaScript usa o id pra saber quando você clicou e atualizar o mês -->
-        <div class="month-year" id="month-year">September 2025</div>
+        <div class="month-year" id="month-year">
+          September 2025
+        </div>
       </div>
       
       <div class="weekdays">  <!-- Faixa horizontal que organiza os dias da semana -->
@@ -36,14 +44,18 @@
       <div class="days" id="days"></div>
       
       <div class="calendar-footer"> <!-- Barra inferior -->
-        <button class="today-btn" id="today-btn"><i class="fas fa-calendar-day"></i> Today</button> <!-- Botão para voltar para o dia atual -->
+        <button class="today-btn" id="today-btn"><i class="fas fa-calendar-day"></i> 
+          Hoje
+        </button> <!-- Botão para voltar para o dia atual -->
         <div class="event-indicator">
           <!-- i indica um ícone
                fas fa-cricle pede por um círculo preenchido
                var(--accent) preenche o círculo com a cor principal do site
                font-size indica um tamanho pequenininho -->
           <i class="fas fa-circle" style="color: var(--accent); font-size: 0.6rem;"></i> 
-          <span>Has events</span> <!-- Evita a quebra de linha padrão  -->
+          <span>
+            Há eventos
+          </span> <!-- Evita a quebra de linha padrão  -->
         </div>
       </div>
     </div>
@@ -51,15 +63,69 @@
     <!-- Event Panel -->
     <div class="event-panel" id="event-panel">  <!-- Caixa que fica ao lado -->
       <div class="event-header">
-        <div class="event-date" id="event-date">Select a date</div> <!-- Mostra a data que o usuário clicou -->
+        <div class="event-date" id="event-date">
+          Select a date
+        </div> <!-- Mostra a data que o usuário clicou -->
         <i class="fas fa-calendar-alt event-icon"></i>  <!-- Desenha o bloquinho de calendário clássico. O event-icon é usado no CSS -->
       </div>
       <div class="event-list" id="event-list">  <!-- Lista com os eventos -->
-        <div class="no-events">Select a date with events to view them here</div>
+        <div class="no-events">
+          Select a date with events to view them here
+        </div>
+      </div>
+      <div class="event-panel-footer">
+        <button class="open-modal reserve-btn " data-modal="reserve-modal" type="button">
+          Reservar
       </div>
     </div>
   </div>
 
+    <dialog id="reserve-modal">
+      <div class="reserve-header">
+        <h1 class="reserve-title">
+            Faça sua reserva
+        </h1>
+        <button class="close-modal close-reserve" data-modal="reserve-modal">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <div class="reserve-body">
+        <div class="input-group">
+          <label for="nome">
+            Nome
+          </label>
+          <input type="text" id="nome" name="nome" placeholder="Digite seu nome completo" required>
+        </div>
+      <div class="input-group">
+          <label for="turma">
+            Turma
+          </label>
+          <input type="text" id="turma" name="turma" placeholder="Digite a turma que usará a sala" required>
+      </div>
+      <div class="reserve-row">
+        <div class="input-group">
+            <label for="hr_in">
+              Horário de início
+            </label>
+            <input type="time" id="hr_in" name="hr_in" placeholder="Digite o horário de início do uso" required>
+        </div>
+        <div class="input-group">
+          <label for="hr_fim">
+            Horário de fim
+          </label>
+          <input type="time" id="hr_fim" name="hr_fim" required>
+        </div>
+      </div>
+      <div class="input-group">
+        <label for="objetivo">
+          Objetivo
+        </label>
+        <textarea type="text" id="objetivo" name="objetivo" placeholder="Resuma o objetivo de uso" required></textarea>
+      </div>
+      <button class="salvar-btn" id="salvar-btn" data-modal="reserve-modal">
+        Salvar
+      </button>
+    </dialog>
   <script src="/static/script.js"></script> <!-- Linka com o JavaScript, que vai fazer os clicks funcionarem -->
 </body>
 </html>

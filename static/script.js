@@ -1,5 +1,5 @@
-document.addEventListener('DOMContentLoaded', function() {  // Espera a inicializa~]ao do HTML
-  const monthYearEl = document.getElementById('month-year');  // Pega a varável pelo HMTL
+document.addEventListener('DOMContentLoaded', function() {  // Espera a inicialização do HTML
+  const monthYearEl = document.getElementById('month-year');  // Pega a variável pelo HTML
   const daysEl = document.getElementById('days');
   const prevMonthBtn = document.getElementById('prev-month');
   const nextMonthBtn = document.getElementById('next-month');
@@ -7,36 +7,37 @@ document.addEventListener('DOMContentLoaded', function() {  // Espera a iniciali
   const eventPanel = document.getElementById('event-panel');
   const eventDateEl = document.getElementById('event-date');
   const eventListEl = document.getElementById('event-list');
+
   
   let currentDate = new Date(); // Cria uma variável para o dia atual
   let selectedDate = null;
   
   // Sample events data
   const events = {  // Dicionário. Vamos mudar pra SQL!
-    '2025-9-15': [
+    '2026-9-15': [
       { time: '10:00 AM', text: 'Team meeting' },
       { time: '02:30 PM', text: 'Project review' }
     ],
-    '2025-9-20': [
+    '2026-9-20': [
       { time: '11:00 AM', text: 'Doctor appointment' }
     ],
     '2025-9-25': [
       { time: '07:00 PM', text: 'Birthday party' },
       { time: '09:00 PM', text: 'Dinner with friends' }
     ],
-    '2025-10-2': [
+    '2026-10-2': [
       { time: '03:00 PM', text: 'Conference call' }
     ],
-    '2025-10-10': [
+    '2026-10-10': [
       { time: 'All day', text: 'Project deadline' }
     ],
-    '2025-10-18': [
+    '2026-10-18': [
       { time: '12:00 PM', text: 'Lunch with client' },
       { time: '04:00 PM', text: 'Product demo' }
     ]
   };
   
-  // Render calendar
+  // ========================= Render calendar =========================
   /* Faz os cálculos matemáticos das datas. Descobre qual é o primeiro e o último dia do mês atual,
    qual dia da semana o mês começa (para saber se o dia 1 cai na segunda, terça, etc.) e quantos dias
    faltam para preencher o final da tabela.*/
@@ -175,8 +176,7 @@ document.addEventListener('DOMContentLoaded', function() {  // Espera a iniciali
       eventListEl.innerHTML = '<div class="no-events">No events scheduled for this day</div>';
     }
   }
-  
-  // Previous month
+
   prevMonthBtn.addEventListener('click', () => {
     currentDate.setMonth(currentDate.getMonth() - 1);
     renderCalendar();
@@ -201,7 +201,110 @@ document.addEventListener('DOMContentLoaded', function() {  // Espera a iniciali
     const dateStr = `${currentDate.getFullYear()}-${currentDate.getMonth() + 1}-${currentDate.getDate()}`;
     showEvents(dateStr);
   });
+
+  // ========================= Botões =========================
   
+  const openButtons = document.querySelectorAll('.open-modal');
+  const closeButtons = document.querySelectorAll('.close-modal');
+  const reserveModal = document.getElementById('reserve-modal');
+  
+  openButtons.forEach(button => {
+    button.addEventListener('click', () => {
+      const modalId = button.getAttribute('data-modal');
+      const modal = document.getElementById(modalId);
+
+      modal.showModal();
+    });
+  });
+
+  closeButtons.forEach(button => {
+    button.addEventListener('click', () => {
+      const modalId = button.getAttribute('data-modal');
+      const modal = document.getElementById(modalId);
+
+      modal.close();
+    });
+  });
+
+  reserveModal.addEventListener('keydown', (event) => {
+    if(event.key == 'Escape') {
+      event.preventDefault();
+    }
+  });
+
   // Initialize calendar
   renderCalendar();
+});
+
+// ========================= Reserva =========================
+
+const svRegistro = document.getElementById("salvar-btn");
+
+svRegistro.addEventListener("click", async (e) => {
+  e.preventDefault();
+
+  const nome = document.getElementById("nome").value.trim();
+  const turma = document.getElementById("turma").value.trim();
+  const hrInicio = document.getElementById("hr_in").value.trim();
+  const hrFim = document.getElementById("hr_fim").value.trim();
+  const objetivo = document.getElementById("objetivo").value.trim();
+
+  if (!nome || !turma || !hrInicio || !hrFim || !objetivo) {
+    alert("Por favor, preencha todos os campos antes de salvar!");
+    return; // Para a execução aqui e não deixa avançar
+  }
+
+  const reserva = {
+    nome: nome,
+    turma: turma,
+    hrInicio: hrInicio,
+    hrFim: hrFim,
+    obj: objetivo
+  };
+
+  try {
+    const resposta = await fetch("http://127.0.0.1:18080/", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify(reserva)
+    });
+
+    if(resposta.ok)  {
+      alert("Reserva salva com sucesso no banco de dados!");  // Teste
+
+      document.getElementById("nome").value = "";
+      document.getElementById("turma").value = "";
+      document.getElementById("hr_in").value = "";
+      document.getElementById("hr_fim").value = "";
+      document.getElementById("objetivo").value = "";
+      const modalId = svRegistro.getAttribute('data-modal');
+      const modal = document.getElementById(modalId);
+      modal.close();
+    }
+    else {
+      alert("Erro ao salvar a reserva."); // Deixa?
+    }
+
+  /*//teste
+  const dadosJson = JSON.stringify(reserva, null, 2);
+  const blob = new Blob([dadosJson], { type: "application/json" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = "reserva.json"; // Nome do arquivo que será baixado
+  a.click();
+  URL.revokeObjectURL(url);
+  const modalId = svRegistro.getAttribute('data-modal');
+  document.getElementById("nome").value = "";
+  document.getElementById("turma").value = "";
+  document.getElementById("hr_in").value = "";
+  document.getElementById("hr_fim").value = "";
+  document.getElementById("objetivo").value = "";
+  document.getElementById(modalId).close();*/
+  
+  } catch (error) {
+    console.error("Erro de conexão com o servidor.", error);
+  }
 });
