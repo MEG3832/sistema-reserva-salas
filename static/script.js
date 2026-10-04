@@ -263,7 +263,7 @@ svRegistro.addEventListener("click", async (e) => {
   };
 
   try {
-    const resposta = await fetch("http://127.0.0.1:8000/", {
+    const resposta = await fetch("http://127.0.0.1:18080/", {
       method: "POST",
       headers: {
         "Content-Type": "application/json"
