@@ -222,6 +222,13 @@ document.addEventListener('DOMContentLoaded', function() {  // Espera a iniciali
       const modalId = button.getAttribute('data-modal');
       const modal = document.getElementById(modalId);
 
+      document.getElementById("nome").value = "";
+      document.getElementById("turma").value = "";
+      document.getElementById("hr_in").value = "";
+      document.getElementById("hr_fim").value = "";
+      document.getElementById("objetivo").value = "";
+      erroR.style.display = "none";
+
       modal.close();
     });
   });
@@ -239,6 +246,7 @@ document.addEventListener('DOMContentLoaded', function() {  // Espera a iniciali
 // ========================= Reserva =========================
 
 const svRegistro = document.getElementById("salvar-btn");
+const erroR = document.getElementById("erro_reserva");
 
 svRegistro.addEventListener("click", async (e) => {
   e.preventDefault();
@@ -250,8 +258,10 @@ svRegistro.addEventListener("click", async (e) => {
   const objetivo = document.getElementById("objetivo").value.trim();
 
   if (!nome || !turma || !hrInicio || !hrFim || !objetivo) {
-    alert("Por favor, preencha todos os campos antes de salvar!");
-    return; // Para a execução aqui e não deixa avançar
+    erroR.textContent = "Preencha todos os campos antes de salvar.";
+    erroR.style.display = "block";
+    // alert("Por favor, preencha todos os campos antes de salvar!");
+    return;
   }
 
   const reserva = {
@@ -272,7 +282,8 @@ svRegistro.addEventListener("click", async (e) => {
     });
 
     if(resposta.ok)  {
-      alert("Reserva salva com sucesso no banco de dados!");  // Teste
+      erro_reserva.style.display = "none";
+      //alert("Reserva salva com sucesso no banco de dados!");  // Teste
 
       document.getElementById("nome").value = "";
       document.getElementById("turma").value = "";
@@ -284,7 +295,9 @@ svRegistro.addEventListener("click", async (e) => {
       modal.close();
     }
     else {
-      alert("Erro ao salvar a reserva."); // Deixa?
+      //alert("Erro ao salvar a reserva.");
+      erroR.textContent = "Erro ao salvar a reserva no servidor.";
+      erroR.style.display = "block";
     }
 
   /*//teste
@@ -306,5 +319,8 @@ svRegistro.addEventListener("click", async (e) => {
   
   } catch (error) {
     console.error("Erro de conexão com o servidor.", error);
+    erroR.textContent = "Não foi possível conectar ao servidor.";
+    erroR.style.display = "block";
+    //alert("Erro de conexão com o servidor.");
   }
 });

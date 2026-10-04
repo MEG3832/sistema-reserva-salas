@@ -445,6 +445,18 @@ dialog::backdrop {
   margin: 0;  /* Remove a margem centralizadora individual */
 }
 
+#erro_reserva {
+  color: #d9534f;
+  background-color: #f2dede;
+  border: 1px solid #ebccd1;
+  padding: 8px 12px;
+  border-radius: 10px;
+  display: none;
+  margin: 10px auto 0 auto;
+  width: 96.5%;
+  font-size: 14px;
+}
+
 .salvar-btn {
   display: block;
   width: 96.5%;

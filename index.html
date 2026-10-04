@@ -1,20 +1,19 @@
-<!DOCTYPE html> <!-- Indica o padrão mais recente de HTML -->
-<html lang="en">  <!-- Indica que o idioma principal da página é o inglês -->
+<!DOCTYPE html>
+<html lang="en">
 
 <head>
-  <meta charset="UTF-8">  <!-- Permite usar acentos e caracteres especiais sem quebrar o texto. -->
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">  <!-- Faz a página se adaptar bem a telas de celulares e computadores. -->
-  <title>Calendar with Events</title> <!-- Título da aba do navegador -->
-  <link rel="stylesheet" href="/static/styles.css"> <!-- Link pro arquivo css -->
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">  <!-- Link para uma biliotca gráfica -->
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Calendar with Events</title>
+  <link rel="stylesheet" href="/static/styles.css"> 
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"> <!-- link para a bibiotaca de ícones -->
 </head>
 
-<body>  <!-- Abre o corpo visível -->
-  <div class="container"> <!-- Classe principal que abraça toda a tela -->
-    <div class="calendar-container">  <!-- Caixa do calendário -->
-      <div class="calendar-header"> <!-- Caixa colorida no topo do calendário -->
-        <div class="nav-buttons"> <!-- Caixa dos botões de navegação -->
-          <!-- Botões de next e back. O JavaScript usa o id pra saber quando eles foram clicados -->
+<body>
+  <div class="container"> 
+    <div class="calendar-container">
+      <div class="calendar-header">
+        <div class="nav-buttons">
           <button class="nav-btn" id="prev-month">
             <i class="fas fa-chevron-left"></i>
           </button>
@@ -22,14 +21,12 @@
             <i class="fas fa-chevron-right"></i>
           </button>
         </div>
-        <!-- Caixa com o nome do mês. O JavaScript usa o id pra saber quando você clicou e atualizar o mês -->
         <div class="month-year" id="month-year">
           September 2025
         </div>
       </div>
       
-      <div class="weekdays">  <!-- Faixa horizontal que organiza os dias da semana -->
-        <!-- Quadradinho com o nome de um dia da semana. -->
+      <div class="weekdays">
         <div class="weekday">Sun</div>
         <div class="weekday">Mon</div>
         <div class="weekday">Tue</div>
@@ -39,36 +36,29 @@
         <div class="weekday">Sat</div>
       </div>
       
-      <!-- Começa vazia no HTML. O arquivo JavaScript (script.js) é quem faz a mágica de calcular quantos
-       dias o mês tem e preencher essa caixa dinamicamente com os números de 1 a 30/31. -->
       <div class="days" id="days"></div>
       
       <div class="calendar-footer"> <!-- Barra inferior -->
         <button class="today-btn" id="today-btn"><i class="fas fa-calendar-day"></i> 
           Hoje
-        </button> <!-- Botão para voltar para o dia atual -->
+        </button>
         <div class="event-indicator">
-          <!-- i indica um ícone
-               fas fa-cricle pede por um círculo preenchido
-               var(--accent) preenche o círculo com a cor principal do site
-               font-size indica um tamanho pequenininho -->
           <i class="fas fa-circle" style="color: var(--accent); font-size: 0.6rem;"></i> 
           <span>
             Há eventos
-          </span> <!-- Evita a quebra de linha padrão  -->
+          </span>
         </div>
       </div>
     </div>
 
-    <!-- Event Panel -->
-    <div class="event-panel" id="event-panel">  <!-- Caixa que fica ao lado -->
+    <div class="event-panel" id="event-panel">
       <div class="event-header">
         <div class="event-date" id="event-date">
           Select a date
-        </div> <!-- Mostra a data que o usuário clicou -->
-        <i class="fas fa-calendar-alt event-icon"></i>  <!-- Desenha o bloquinho de calendário clássico. O event-icon é usado no CSS -->
+        </div>
+        <i class="fas fa-calendar-alt event-icon"></i>
       </div>
-      <div class="event-list" id="event-list">  <!-- Lista com os eventos -->
+      <div class="event-list" id="event-list">
         <div class="no-events">
           Select a date with events to view them here
         </div>
@@ -122,10 +112,12 @@
         </label>
         <textarea type="text" id="objetivo" name="objetivo" placeholder="Resuma o objetivo de uso" required></textarea>
       </div>
+      <div id="erro_reserva"></div>
       <button class="salvar-btn" id="salvar-btn" data-modal="reserve-modal">
         Salvar
       </button>
     </dialog>
-  <script src="/static/script.js"></script> <!-- Linka com o JavaScript, que vai fazer os clicks funcionarem -->
+    
+  <script src="/static/script.js"></script>
 </body>
 </html>
