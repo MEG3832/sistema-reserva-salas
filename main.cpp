@@ -1,8 +1,13 @@
 #include <crow.h>
 
+#include "models/Reserva.hpp"
+#include "services/ConjuntoReservas.hpp"
+
 using namespace std;
 using namespace crow;
 using namespace json;
+
+ConjuntoReservas reservas;
 
 
 void fazcoisas(SimpleApp &app){
@@ -38,6 +43,30 @@ void fazcoisas(SimpleApp &app){
 
         res.end();
     });
+
+    CROW_ROUTE(app,"/").methods(HTTPMethod::POST)([](const request & r){
+        rvalue json = load(r.body);
+        if(!json) return response(400, "JSON invalido");
+        string nome = json["nome"].s();
+        string turma = json["turma"].s();
+        string hrInicio = json["hrInicio"].s();
+        string hrFim = json["hrFim"].s();
+        string objetivo = json["obj"].s();
+
+        Reserva res(nome,turma,hrInicio,hrFim,objetivo);
+        reservas.add(res);
+        return response(200);
+    });
+
+    CROW_ROUTE(app,"/api/reservas")([](){
+        wvalue lista;
+        vector<Reserva>v=reservas.listar();
+        for(int i=0;i<(int)v.size();i++) lista[i]=v[i].toJSON();
+        return lista;
+    });
+
+
+
 
     CROW_ROUTE(app,"/api/hello")([](){           //isso é só um teste
         wvalue resposta;                         //json que mencionei anteriormente
