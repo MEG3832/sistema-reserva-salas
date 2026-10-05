@@ -36,7 +36,6 @@ create table sala
     (
         ID              varchar(5),
         capacidade      varchar(3),
-        equipamentos    varchar(60), -- ?? como fazer ??
         primary key     (ID)
     );
 
