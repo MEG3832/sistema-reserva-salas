@@ -22,9 +22,10 @@ ah, e pra compilar é assim:
 
 1 ÚNICA VEZ:
 mkdir -p build
-cd build
-cmake ..
-make
 
-SEMPRE:
-./build/servidor  (lembre de estar na raiz do projeto..)
+QUANDO MEXER EM ALGUM ARQUIVO:
+    cd build
+    QUANDO MEXER EM ALGUM ARQUIVO DO CMAKE:
+        cmake ..
+    make
+    ./build/servidor  (lembre de estar na raiz do projeto..)
