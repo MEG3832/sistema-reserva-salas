@@ -273,7 +273,7 @@ svRegistro.addEventListener("click", async (e) => {
   };
 
   try {
-    const resposta = await fetch("http://127.0.0.1:18080/", {
+    const resposta = await fetch("/", {
       method: "POST",
       headers: {
         "Content-Type": "application/json"
@@ -292,7 +292,12 @@ svRegistro.addEventListener("click", async (e) => {
       document.getElementById("objetivo").value = "";
       const modalId = svRegistro.getAttribute('data-modal');
       const modal = document.getElementById(modalId);
-      modal.close();
+
+      //======= COLOQUEI ISSO GRACIA ======//
+      if( modal) modal.close;
+      alert("Reserva salva");
+
+
     }
     else {
       //alert("Erro ao salvar a reserva.");
