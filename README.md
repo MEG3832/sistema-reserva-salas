@@ -21,11 +21,15 @@ dai só dar um git clone no nosso repositorio e cd sistema-reserva-sala
 ah, e pra compilar é assim:
 
 1 ÚNICA VEZ:
+<br>
 mkdir -p build
-
+<br>
 QUANDO MEXER EM ALGUM ARQUIVO:
-    cd build
-    QUANDO MEXER EM ALGUM ARQUIVO DO CMAKE:
-        cmake ..
-    make
-    ./build/servidor  (lembre de estar na raiz do projeto..)
+<br>
+cd build
+<br>
+QUANDO MEXER EM ALGUM ARQUIVO DO CMAKE: cmake ..
+<br>
+make
+<br>
+./build/servidor  (lembre de estar na raiz do projeto..)
