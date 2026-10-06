@@ -10,9 +10,15 @@ include_directories(include)
 set(SOURCES
     main.cpp
     src/services/ConjuntoReservas.cpp
+    src/database/Database.cpp
 )
 
 add_executable(servidor ${SOURCES})
 
 find_package(Threads REQUIRED)
-target_link_libraries(servidor PRIVATE Threads::Threads)
+
+find_package(PkgConfig REQUIRED)
+pkg_check_modules(MARIADB REQUIRED libmariadb)
+
+target_include_directories(servidor PRIVATE ${MARIADB_INCLUDE_DIRS})
+target_link_libraries(servidor PRIVATE Threads::Threads ${MARIADB_LIBRARIES})
