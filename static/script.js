@@ -1,5 +1,5 @@
-document.addEventListener('DOMContentLoaded', function() {  // Espera a inicialização do HTML
-  const monthYearEl = document.getElementById('month-year');  // Pega a variável pelo HTML
+document.addEventListener('DOMContentLoaded', async function() {  
+  const monthYearEl = document.getElementById('month-year');  
   const daysEl = document.getElementById('days');
   const prevMonthBtn = document.getElementById('prev-month');
   const nextMonthBtn = document.getElementById('next-month');
@@ -8,63 +8,46 @@ document.addEventListener('DOMContentLoaded', function() {  // Espera a iniciali
   const eventDateEl = document.getElementById('event-date');
   const eventListEl = document.getElementById('event-list');
 
-  
-  let currentDate = new Date(); // Cria uma variável para o dia atual
+  let currentDate = new Date(); 
   let selectedDate = null;
   
-  // Sample events data
-  const events = {  // Dicionário. Vamos mudar pra SQL!
-    '2026-9-15': [
-      { time: '10:00 AM', text: 'Team meeting' },
-      { time: '02:30 PM', text: 'Project review' }
-    ],
-    '2026-9-20': [
-      { time: '11:00 AM', text: 'Doctor appointment' }
-    ],
-    '2025-9-25': [
-      { time: '07:00 PM', text: 'Birthday party' },
-      { time: '09:00 PM', text: 'Dinner with friends' }
-    ],
-    '2026-10-2': [
-      { time: '03:00 PM', text: 'Conference call' }
-    ],
-    '2026-10-10': [
-      { time: 'All day', text: 'Project deadline' }
-    ],
-    '2026-10-18': [
-      { time: '12:00 PM', text: 'Lunch with client' },
-      { time: '04:00 PM', text: 'Product demo' }
-    ]
-  };
+  let events = {};
+  async function carregarReservas() {
+    try {
+      const resposta = await fetch("/api/reservas");
+      if (resposta.ok) {
+        const dadosJson = await resposta.json();
+
+        events = {};
+
+        dadosJson.forEach(reserva => {
+          const dataChave = reserva.data;
+
+          if(!events[dataChave]) {
+            events[dataChave] = [];
+          }
+
+          events[dataChave].push({
+            time: `${reserva.hrInicio} - ${reserva.hrFim}`,
+            text: `${reserva.nome}`
+          });
+        });
+      }
+    } catch (error) {
+      console.error("Erro ao buscar reservas no servidor.", error);
+    }
+  } 
   
-  // ========================= Render calendar =========================
-  /* Faz os cálculos matemáticos das datas. Descobre qual é o primeiro e o último dia do mês atual,
-   qual dia da semana o mês começa (para saber se o dia 1 cai na segunda, terça, etc.) e quantos dias
-   faltam para preencher o final da tabela.*/
   function renderCalendar() {
-    const firstDay = new Date(
-      currentDate.getFullYear(),
-      currentDate.getMonth(),
-      1
-    );
-    
-    const lastDay = new Date(
-      currentDate.getFullYear(),
-      currentDate.getMonth() + 1,
-      0
-    );
-    
-    const prevLastDay = new Date(
-      currentDate.getFullYear(),
-      currentDate.getMonth(),
-      0
-    );
+    const firstDay = new Date(currentDate.getFullYear(), currentDate.getMonth(), 1);
+    const lastDay = new Date(currentDate.getFullYear(), currentDate.getMonth() + 1, 0);
+    const prevLastDay = new Date(currentDate.getFullYear(), currentDate.getMonth(), 0);
     
     const firstDayIndex = firstDay.getDay();
     const lastDayIndex = lastDay.getDay();
     const nextDays = 7 - lastDayIndex - 1;
     
-    const months = [  // Transforma o número do mês atual em um nome
+    const months = [
       "January", "February", "March", "April", "May", "June",
       "July", "August", "September", "October", "November", "December"
     ];
@@ -74,26 +57,23 @@ document.addEventListener('DOMContentLoaded', function() {  // Espera a iniciali
     let days = "";
     
     // Previous month days
-    // Desenha os dias por um loops
     for (let x = firstDayIndex; x > 0; x--) {
       const prevDate = prevLastDay.getDate() - x + 1;
-      const dateKey = `${currentDate.getFullYear()}-${currentDate.getMonth()}-${prevDate}`;
+      const dateKey = `${currentDate.getFullYear()}-${String(currentDate.getMonth()).padStart(2, '0')}-${String(prevDate).padStart(2, '0')}`;
       const hasEvent = events[dateKey] !== undefined;
-      
       days += `<div class="day other-month${hasEvent ? ' has-events' : ''}">${prevDate}</div>`;
     }
     
     // Current month days
     for (let i = 1; i <= lastDay.getDate(); i++) {
-      const date = new Date(
-        currentDate.getFullYear(),
-        currentDate.getMonth(),
-        i
-      );
+      const date = new Date(currentDate.getFullYear(), currentDate.getMonth(), i);
       
-      const dateKey = `${currentDate.getFullYear()}-${currentDate.getMonth() + 1}-${i}`;
+      const ano = currentDate.getFullYear();
+      const mes = String(currentDate.getMonth() + 1).padStart(2, '0');
+      const dia = String(i).padStart(2, '0');
+      const dateKey = `${ano}-${mes}-${dia}`;
+      
       const hasEvent = events[dateKey] !== undefined;
-      
       let dayClass = 'day';
       
       if (
@@ -117,14 +97,15 @@ document.addEventListener('DOMContentLoaded', function() {  // Espera a iniciali
         dayClass += ' has-events';
       }
       
-      /* Injeta todo esse monte de código HTML gerado automaticamente (os números de 1 a 31) dentro da
-       caixa <div id="days"></div> que estava vazia no HTML */
       days += `<div class="${dayClass}" data-date="${dateKey}">${i}</div>`;
     }
     
     // Next month days
     for (let j = 1; j <= nextDays; j++) {
-      const dateKey = `${currentDate.getFullYear()}-${currentDate.getMonth() + 2}-${j}`;
+      const ano = currentDate.getFullYear();
+      const mes = String(currentDate.getMonth() + 2).padStart(2, '0');
+      const dia = String(j).padStart(2, '0');
+      const dateKey = `${ano}-${mes}-${dia}`;
       const hasEvent = events[dateKey] !== undefined;
       
       days += `<div class="day other-month${hasEvent ? ' has-events' : ''}">${j}</div>`;
@@ -138,13 +119,13 @@ document.addEventListener('DOMContentLoaded', function() {  // Espera a iniciali
         const dateStr = day.getAttribute('data-date');
         const [year, month, dayNum] = dateStr.split('-').map(Number);
         selectedDate = new Date(year, month - 1, dayNum);
+        reserveModal.setAttribute('data-selected-date', dateStr);
         renderCalendar();
         showEvents(dateStr);
       });
     });
   }
   
-  // Show events for selected date
   function showEvents(dateStr) {
     const [year, month, day] = dateStr.split('-').map(Number);
     const dateObj = new Date(year, month - 1, day);
@@ -157,8 +138,6 @@ document.addEventListener('DOMContentLoaded', function() {  // Espera a iniciali
     const dayName = dayNames[dateObj.getDay()];
     
     eventDateEl.textContent = `${dayName}, ${months[dateObj.getMonth()]} ${day}, ${year}`;
-    
-    // Clear previous events
     eventListEl.innerHTML = '';
     
     if (events[dateStr]) {
@@ -184,7 +163,6 @@ document.addEventListener('DOMContentLoaded', function() {  // Espera a iniciali
     eventListEl.innerHTML = '<div class="no-events">Select a date with events to view them here</div>';
   });
   
-  // Next month
   nextMonthBtn.addEventListener('click', () => {
     currentDate.setMonth(currentDate.getMonth() + 1);
     renderCalendar();
@@ -192,18 +170,20 @@ document.addEventListener('DOMContentLoaded', function() {  // Espera a iniciali
     eventListEl.innerHTML = '<div class="no-events">Select a date with events to view them here</div>';
   });
   
-  // Today button
   todayBtn.addEventListener('click', () => {
     currentDate = new Date();
     selectedDate = new Date();
     renderCalendar();
     
-    const dateStr = `${currentDate.getFullYear()}-${currentDate.getMonth() + 1}-${currentDate.getDate()}`;
+    const ano = currentDate.getFullYear();
+    const mes = String(currentDate.getMonth() + 1).padStart(2, '0');
+    const dia = String(currentDate.getDate()).padStart(2, '0');
+    const dateStr = `${ano}-${mes}-${dia}`;
+    
+    reserveModal.setAttribute('data-selected-date', dateStr);
     showEvents(dateStr);
   });
 
-  // ========================= Botões =========================
-  
   const openButtons = document.querySelectorAll('.open-modal');
   const closeButtons = document.querySelectorAll('.close-modal');
   const reserveModal = document.getElementById('reserve-modal');
@@ -212,7 +192,6 @@ document.addEventListener('DOMContentLoaded', function() {  // Espera a iniciali
     button.addEventListener('click', () => {
       const modalId = button.getAttribute('data-modal');
       const modal = document.getElementById(modalId);
-
       modal.showModal();
     });
   });
@@ -227,7 +206,7 @@ document.addEventListener('DOMContentLoaded', function() {  // Espera a iniciali
       document.getElementById("hr_in").value = "";
       document.getElementById("hr_fim").value = "";
       document.getElementById("objetivo").value = "";
-      erroR.style.display = "none";
+      document.getElementById("erro_reserva").style.display = "none";
 
       modal.close();
     });
@@ -239,93 +218,87 @@ document.addEventListener('DOMContentLoaded', function() {  // Espera a iniciali
     }
   });
 
-  // Initialize calendar
+  await carregarReservas();
   renderCalendar();
-});
 
-// ========================= Reserva =========================
+  const svRegistro = document.getElementById("salvar-btn");
+  const erroR = document.getElementById("erro_reserva");
 
-const svRegistro = document.getElementById("salvar-btn");
-const erroR = document.getElementById("erro_reserva");
+  svRegistro.addEventListener("click", async (e) => {
+    e.preventDefault();
 
-svRegistro.addEventListener("click", async (e) => {
-  e.preventDefault();
+    let dataFormatada = reserveModal.getAttribute('data-selected-date');
 
-  const nome = document.getElementById("nome").value.trim();
-  const turma = document.getElementById("turma").value.trim();
-  const hrInicio = document.getElementById("hr_in").value.trim();
-  const hrFim = document.getElementById("hr_fim").value.trim();
-  const objetivo = document.getElementById("objetivo").value.trim();
-
-  if (!nome || !turma || !hrInicio || !hrFim || !objetivo) {
-    erroR.textContent = "Preencha todos os campos antes de salvar.";
-    erroR.style.display = "block";
-    // alert("Por favor, preencha todos os campos antes de salvar!");
-    return;
-  }
-
-  const reserva = {
-    nome: nome,
-    turma: turma,
-    hrInicio: hrInicio,
-    hrFim: hrFim,
-    obj: objetivo
-  };
-
-  try {
-    const resposta = await fetch("/", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json"
-      },
-      body: JSON.stringify(reserva)
-    });
-
-    if(resposta.ok)  {
-      erro_reserva.style.display = "none";
-      //alert("Reserva salva com sucesso no banco de dados!");  // Teste
-
-      document.getElementById("nome").value = "";
-      document.getElementById("turma").value = "";
-      document.getElementById("hr_in").value = "";
-      document.getElementById("hr_fim").value = "";
-      document.getElementById("objetivo").value = "";
-      const modalId = svRegistro.getAttribute('data-modal');
-      const modal = document.getElementById(modalId);
-
-      //======= COLOQUEI ISSO GRACIA ======//
-      if( modal) modal.close;
-      alert("Reserva salva");
-
-
+    if (!dataFormatada && selectedDate) {
+      const ano = selectedDate.getFullYear();
+      const mes = String(selectedDate.getMonth() + 1).padStart(2, '0');
+      const dia = String(selectedDate.getDate()).padStart(2, '0');
+      dataFormatada = `${ano}-${mes}-${dia}`;
     }
-    else {
-      //alert("Erro ao salvar a reserva.");
-      erroR.textContent = "Erro ao salvar a reserva no servidor.";
+
+    if (!dataFormatada) {
+      erroR.textContent = "Por favor, selecione um dia no calendário antes de salvar a reserva.";
+      erroR.style.display = "block";
+      return;
+    }
+
+    const nome = document.getElementById("nome").value.trim();
+    const turma = document.getElementById("turma").value.trim();
+    const hrInicio = document.getElementById("hr_in").value.trim();
+    const hrFim = document.getElementById("hr_fim").value.trim();
+    const objetivo = document.getElementById("objetivo").value.trim();
+
+    if (!nome || !turma || !hrInicio || !hrFim || !objetivo) {
+      erroR.textContent = "Preencha todos os campos antes de salvar.";
+      erroR.style.display = "block";
+      return;
+    }
+
+    const reserva = {
+      nome: nome,
+      turma: turma,
+      data: dataFormatada,
+      hrInicio: hrInicio,
+      hrFim: hrFim,
+      obj: objetivo
+    };
+
+    try {
+      const resposta = await fetch("/", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify(reserva)
+      });
+
+      if(resposta.ok)  {
+        erroR.style.display = "none";
+
+        document.getElementById("nome").value = "";
+        document.getElementById("turma").value = "";
+        document.getElementById("hr_in").value = "";
+        document.getElementById("hr_fim").value = "";
+        document.getElementById("objetivo").value = "";
+        
+        reserveModal.removeAttribute('data-selected-date');
+        selectedDate = null;
+
+        const modalId = svRegistro.getAttribute('data-modal');
+        const modal = document.getElementById(modalId);
+        if(modal) modal.close();
+        
+        alert("Reserva salva com sucesso!");
+        window.location.reload();
+      }
+      else {
+        erroR.textContent = "Erro ao salvar a reserva no servidor.";
+        erroR.style.display = "block";
+      }
+    } catch (error) {
+      console.error("Erro de conexão com o servidor.", error);
+      erroR.textContent = "Não foi possível conectar ao servidor.";
       erroR.style.display = "block";
     }
-
-  /*//teste
-  const dadosJson = JSON.stringify(reserva, null, 2);
-  const blob = new Blob([dadosJson], { type: "application/json" });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = "reserva.json"; // Nome do arquivo que será baixado
-  a.click();
-  URL.revokeObjectURL(url);
-  const modalId = svRegistro.getAttribute('data-modal');
-  document.getElementById("nome").value = "";
-  document.getElementById("turma").value = "";
-  document.getElementById("hr_in").value = "";
-  document.getElementById("hr_fim").value = "";
-  document.getElementById("objetivo").value = "";
-  document.getElementById(modalId).close();*/
-  
-  } catch (error) {
-    console.error("Erro de conexão com o servidor.", error);
-    erroR.textContent = "Não foi possível conectar ao servidor.";
-    erroR.style.display = "block";
-    //alert("Erro de conexão com o servidor.");
-  }
+  });
 });

@@ -10,20 +10,22 @@ class Reserva {
     private:
     string nome;
     string turma;
+    string data;
     string hrInicio, hrFim;
     string objetivo;
 
 
     public:
     Reserva():
-    nome(""),turma(""),hrInicio(""),hrFim(""),objetivo(""){}
+    nome(""),turma(""),data(""),hrInicio(""),hrFim(""),objetivo(""){}
 
-    Reserva(const string &n,const string &t,const string &hi,const string &hf,const string &o){
-        nome=n; turma=t; hrInicio=hi; hrFim=hf;objetivo=o;
+    Reserva(const string &n,const string &t,const string &d, const string &hi,const string &hf,const string &o){
+        nome=n; turma=t; data=d; hrInicio=hi; hrFim=hf;objetivo=o;
     }
     
     string getNome() const { return nome;}
     string getTurma() const { return turma;}
+    string getData() const {return data;}
     string gethrInicio() const { return hrInicio;}
     string gethrFim() const { return hrFim;}
     string getobjetivo() const { return objetivo;}
@@ -32,13 +34,11 @@ class Reserva {
         wvalue json;
         json["nome"] = nome;
         json["turma"] = turma;
+        json["data"] = data;
         json["hrInicio"] = hrInicio;
         json["hrFim"] = hrFim;
         json["objetivo"] = objetivo;
         return json;
     }
-
-
-
-
+    
 };

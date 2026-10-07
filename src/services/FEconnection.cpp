@@ -47,11 +47,12 @@ FEconnection::FEconnection(ConjuntoReservas& r) : reservas(r) {}
         if(!json) return response(400, "JSON invalido");
         string nome = json["nome"].s();
         string turma = json["turma"].s();
+        string data = json["data"].s();
         string hrInicio = json["hrInicio"].s();
         string hrFim = json["hrFim"].s();
         string objetivo = json["obj"].s();
 
-        Reserva res(nome,turma,hrInicio,hrFim,objetivo);
+        Reserva res(nome,turma,data,hrInicio,hrFim,objetivo);
         reservas.add(res);
         return response(200);
     });
