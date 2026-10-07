@@ -19,5 +19,17 @@ cd .. && rm -rf Crow
 dai só dar um git clone no nosso repositorio e cd sistema-reserva-sala
 
 ah, e pra compilar é assim:
-g++ main.cpp
-./a.out
+
+1 ÚNICA VEZ:
+<br>
+mkdir -p build
+<br>
+QUANDO MEXER EM ALGUM ARQUIVO:
+<br>
+cd build
+<br>
+QUANDO MEXER EM ALGUM ARQUIVO DO CMAKE: cmake ..
+<br>
+make
+<br>
+./build/servidor  (lembre de estar na raiz do projeto..)

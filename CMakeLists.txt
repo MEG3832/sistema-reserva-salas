@@ -10,6 +10,7 @@ include_directories(include)
 set(SOURCES
     main.cpp
     src/services/ConjuntoReservas.cpp
+    src/services/FEconnection.cpp
     src/database/Database.cpp
 )
 
