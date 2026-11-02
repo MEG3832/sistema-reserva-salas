@@ -31,8 +31,8 @@ FEconnection::FEconnection(ConjuntoReservas& r) : reservas(r) {}
     CROW_ROUTE(app,"/")([this](const request&, response& res){
     //meio desnecessário verificar sendo que o index é um arquivo html estático, mas ok...
 
-        if(filesystem::exists("index.html"))          //se o arquivo index existe, pega seus valores
-            res.set_static_file_info("index.html");
+        if(filesystem::exists("static/index.html"))          //se o arquivo index existe, pega seus valores
+            res.set_static_file_info("static/index.html");
         else{                                         //senao deu ruim né, durrr
             res.code = 404;
             res.set_header("Content-Type","text/html; charset=utf-8");   //setta que vai devolver um valor configurado em html
@@ -40,6 +40,29 @@ FEconnection::FEconnection(ConjuntoReservas& r) : reservas(r) {}
         }
 
         res.end();
+    });
+
+    CROW_ROUTE(app, "/css/<string>")([this](string filename){
+        string filepath = "static/css/" + filename;
+        if(filesystem::exists(filepath)) {
+            response res;
+            res.set_static_file_info(filepath);
+            res.set_header("Content-Type", "text/css");
+            return res;
+        }
+        return response(404);
+    });
+
+    // Adicionei as duas linhas abaixo porque o js e o css não estavam sendo encontrados
+    CROW_ROUTE(app, "/js/<string>")([this](string filename){
+        string filepath = "static/js/" + filename;
+        if(filesystem::exists(filepath)) {
+            response res;
+            res.set_static_file_info(filepath);
+            res.set_header("Content-Type", "application/javascript");
+            return res;
+        }
+        return response(404);
     });
 
     CROW_ROUTE(app,"/").methods(HTTPMethod::POST)([this](const request & r){
