@@ -68,15 +68,30 @@ export class Calendar {
     #initStates() {
         this.#events = new Map();
 
+    const savedDate = sessionStorage.getItem(
+        'calendarSelectedDate'
+    );
+
+    if (savedDate) {
+        this.#selectedDate = this.#parseDateString(savedDate);
+
+        this.#currentDate = new Date(
+            this.#selectedDate.getFullYear(),
+            this.#selectedDate.getMonth(),
+            1
+        );
+
+    } else {
         this.#currentDate = new Date();
         this.#selectedDate = null;
+    }
 
-        this.#monthNames = [
-            "January", "February", "March",
-            "April", "May", "June",
-            "July", "August", "September",
-            "October", "November", "December"
-        ];
+    this.#monthNames = [
+        "January", "February", "March",
+        "April", "May", "June",
+        "July", "August", "September",
+        "October", "November", "December"
+    ];
     }
 
 
@@ -187,6 +202,17 @@ export class Calendar {
 
             this.#renderCalendar();
 
+            // Recupera a seleção após carregar as reservas.
+            if (this.#selectedDate) {
+                const dateStr = this.#formatDateKey(
+                    this.#selectedDate.getFullYear(),
+                    this.#selectedDate.getMonth() + 1,
+                    this.#selectedDate.getDate()
+                );
+
+                this.updateModalSelection(dateStr);
+                this.#showEvents(dateStr);
+            }
         } catch (error) {
             console.error(
                 "Erro ao buscar reservas no servidor.",
@@ -474,11 +500,16 @@ export class Calendar {
     #daySelection(dateStr) {
         this.#selectedDate = this.#parseDateString(dateStr);
 
-        this.updateModalSelection(dateStr);
+    sessionStorage.setItem(
+        'calendarSelectedDate',
+        dateStr
+    );
 
-        this.#renderCalendar();
+    this.updateModalSelection(dateStr);
 
-        this.#showEvents(dateStr);
+    this.#renderCalendar();
+
+    this.#showEvents(dateStr);
     }
 
 
@@ -493,6 +524,8 @@ export class Calendar {
     // Limpa a seleção e o painel de eventos.
     #resetSelectionPanel() {
         this.#selectedDate = null;
+
+        sessionStorage.removeItem('calendarSelectedDate');
 
         if (this.#modalElement) {
             this.#modalElement.removeAttribute('data-selected-date');

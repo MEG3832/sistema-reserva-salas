@@ -1,0 +1,133 @@
+dialog::backdrop {
+  background-color: rgba(0, 0, 0, 0.4);
+  backdrop-filter: blur(2px);
+}
+
+#reserve-modal {
+  background: white;
+  border: none;
+  width: 500px;
+  border-radius: var(--radius); /* Padronizado */
+  padding: 24px;
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+}
+
+.reserve-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  margin-bottom: 35px;
+}
+
+.reserve-title {
+  font-size: 1.8rem;
+  font-weight: 700;
+  color: var(--primary);
+}
+
+.close-reserve {
+  cursor: pointer;
+  border: none;
+  background-color: transparent;
+  color: #9ca3af;
+  font-size: 1.5rem;
+  transition: color 0.2s ease; /* Adiciona uma transição suave para a cor */
+}
+
+.close-reserve:hover {
+  color: var(--accent); /* Transforma o X em dourado no hover */
+}
+
+.reserve-body {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.input-group {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  gap: 6px;
+}
+
+.input-group label {
+  font-size: 0.95rem;
+  font-weight: 500;
+  color: var(--secondary);
+  text-align: left;
+}
+
+.input-group input,
+.input-group textarea {
+  border: 1px solid #cbd5e1;
+  background: white;
+  border-radius: var(--radius_sec);; /* Padronizado */
+  padding: 10px 14px;
+  font-size: 0.9rem;
+  color: var(--dark);
+  width: 100%;
+  transition: all 0.2s ease;
+}
+
+.input-group input:focus,
+.input-group textarea:focus {
+    outline: none;
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(217, 181, 90, 0.25);;
+}
+
+.input-group textarea {
+    resize: none;
+    min-height: 100px;
+}
+
+.reserve-row {
+  display: flex;
+  flex-direction: row;     
+  justify-content: space-between;
+  gap: 15px;
+  width: 100%;
+}
+
+.reserve-row .input-group {
+  flex: 1;  
+  margin: 0;  
+}
+
+#erro_reserva {
+  color: #d9534f;
+  background-color: #f2dede;
+  border: 1px solid #ebccd1;
+  padding: 8px 12px;
+  border-radius: var(--radius); /* Padronizado */
+  display: none;
+  margin-top: 5px;
+  width: 100%;
+  font-size: 0.9rem;
+}
+
+.salvar-btn {
+  display: block;
+  width: 100%;
+  padding: 12px;
+  background: linear-gradient(135deg, var(--secondary) 0%, var(--primary) 100%);
+  color: white;
+  border: none;
+  border-radius: var(--radius); /* Padronizado */
+  font-size: 1rem;
+  font-weight: 600;
+  margin-top: 10px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.salvar-btn:hover {
+  transform: translateY(-2px);  
+  box-shadow: 0 4px 12px rgba(217, 181, 90, 0.3);
+}

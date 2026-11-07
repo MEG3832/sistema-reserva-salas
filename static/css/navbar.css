@@ -1,0 +1,46 @@
+.navbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin: 0 auto 50px auto; 
+  padding: 15px 80px; /* Espaço interno na vertical e horizontal*/
+  height: 90px;
+  width: 100%;
+  background: var(--secondary);
+  color: var(--light);
+  transition: all 0.3s;
+}
+
+.nav-links {
+  list-style: none;
+  display: flex;  /* Sem ele só conseguimos fazer um link em cima do outro*/
+  gap: 40px;
+  margin: 0;
+  padding: 0;
+  font-size: 16px;
+  transition: all 0.3s;
+}
+
+.logo {
+  display: flex;
+  align-items: center;
+}
+
+.logo img {
+  height: 76px;
+  width: auto;
+  border-radius: 50%;
+  transition: all 0.3s;
+}
+
+.nav-links a {
+  color: var(--light);
+  text-decoration: none;
+  display: inline-block;
+  transition: all 0.3s ease;
+}
+
+.nav-links a:hover {  
+  text-shadow: 0.8px 0 0 var(--light), -0.8px 0 0 var(--light);
+  transform: translateY(-2px);
+}

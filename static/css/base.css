@@ -1,0 +1,32 @@
+:root { /* Paleta de cores oficial - Escola Municipal Francisco Derosso */ 
+  --primary: #1F5E9B;
+  --secondary: #164675;
+  --third: #EBF3FA;
+  --accent: #D9B55A;
+  --light: #f8f9fa;
+  --dark: #2d3436;
+  --text: #636e72;
+  --today: #D9B55A;
+  --selected: #1F5E9B;
+  --event-panel-bg: #f8f9fa; 
+
+  --radius: 25px;
+  --radius_sec: 10px;
+}
+
+* { 
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  font-family: "Plus Jakarta Sans", sans-serif;
+}
+
+body {
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+  display: flex;   
+  flex-direction: column; /* Organiza tudo de cima para baixo */
+  min-height: 100vh;
+  width: 100%;
+  margin: 0;                     
+  background: linear-gradient(135deg, #f5f7fa 0%, #dfe6e9 100%);  
+}
