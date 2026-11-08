@@ -1,4 +1,3 @@
-
 export class ReservationModal {
 
     // ==================== ATRIBUTOS PRIVADOS ====================
@@ -7,6 +6,7 @@ export class ReservationModal {
     #openButtons;
     #closeButtons;
     #saveButton;
+    #deleteButton; 
     #errorDiv;
 
     #nameInput;
@@ -24,23 +24,23 @@ export class ReservationModal {
     }
 
 
-    // Abre o modal informado.
     openModal(modalId) {
         const targetModal = document.getElementById(modalId);
 
         if (targetModal) {
+            this.#resetToCreateMode();
             targetModal.showModal();
         }
     }
 
 
-    // Fecha o modal informado.
     closeModal(modalId) {
         const targetModal = document.getElementById(modalId);
 
         if (targetModal) {
             this.#clearForm();
             this.#hideError();
+            this.#resetToCreateMode();
 
             targetModal.close();
         }
@@ -49,7 +49,6 @@ export class ReservationModal {
 
     // ==================== MÉTODOS PRIVADOS ====================
 
-    // Inicializa os elementos HTML.
     #initElements() {
         this.#openButtons = document.querySelectorAll('.open-modal');
         this.#closeButtons = document.querySelectorAll('.close-modal');
@@ -57,6 +56,7 @@ export class ReservationModal {
         this.#modal = document.getElementById('reserve-modal');
 
         this.#saveButton = document.getElementById('salvar-btn');
+        this.#deleteButton = document.getElementById('excluir-btn'); 
         this.#errorDiv = document.getElementById('erro_reserva');
 
         this.#nameInput = document.getElementById('nome');
@@ -69,49 +69,38 @@ export class ReservationModal {
     }
 
 
-    // Inicializa os listeners dos elementos.
     #initListeners() {
         this.#openListeners();
         this.#closeListeners();
         this.#escapeKeyGuard();
         this.#saveListener();
+        this.#deleteListener(); 
     }
 
 
-    // Adiciona os listeners para abertura do modal.
     #openListeners() {
         this.#openButtons.forEach(button => {
-
             button.addEventListener('click', () => {
-
                 const modalId = button.getAttribute('data-modal');
-
                 this.openModal(modalId);
             });
         });
     }
 
 
-    // Adiciona os listeners para fechamento do modal.
     #closeListeners() {
         this.#closeButtons.forEach(button => {
-
             button.addEventListener('click', () => {
-
                 const modalId = button.getAttribute('data-modal');
-
                 this.closeModal(modalId);
             });
         });
     }
 
 
-    // Impede o fechamento do modal pela tecla Escape.
     #escapeKeyGuard() {
         if (this.#modal) {
-
             this.#modal.addEventListener('keydown', (event) => {
-
                 if (event.key === 'Escape') {
                     event.preventDefault();
                 }
@@ -120,10 +109,8 @@ export class ReservationModal {
     }
 
 
-    // Adiciona o listener do botão de salvar.
     #saveListener() {
         if (this.#saveButton) {
-
             this.#saveButton.addEventListener(
                 'click',
                 (event) => this.#save(event)
@@ -132,31 +119,81 @@ export class ReservationModal {
     }
 
 
-    // Limpa os campos do formulário.
-    #clearForm() {
-        if (this.#nameInput) {
-            this.#nameInput.value = "";
-        }
+    #deleteListener() {
+        if (this.#deleteButton) {
+            this.#deleteButton.addEventListener('click', async (event) => {
+                event.preventDefault();
+                this.#hideError();
 
-        if (this.#classInput) {
-            this.#classInput.value = "";
-        }
+                const origNome = this.#modal.getAttribute('data-orig-nome');
+                const origHrin = this.#modal.getAttribute('data-orig-hrin');
+                const selectedDate = this.#getSelectedDate();
 
-        if (this.#startTimeInput) {
-            this.#startTimeInput.value = "";
-        }
+                if (!origNome || !origHrin) {
+                    this.#showError("Erro ao identificar a reserva para exclusão.");
+                    return;
+                }
 
-        if (this.#endTimeInput) {
-            this.#endTimeInput.value = "";
-        }
+                const payload = {
+                    acao: "deletar",
+                    nome: origNome,
+                    hrInicio: origHrin,
+                    data: selectedDate
+                };
 
-        if (this.#purposeInput) {
-            this.#purposeInput.value = "";
+                try {
+                    const resposta = await fetch("/delete", {
+                        method: "POST",
+                        headers: {
+                            "Content-Type": "application/json"
+                        },
+                        body: JSON.stringify(payload)
+                    });
+
+                    if (!resposta.ok) {
+                        throw new Error("A rota de exclusão ainda não está configurada no servidor.");
+                    }
+
+                    this.#saveSuccess();
+
+                } catch (error) {
+                    console.error("Erro ao excluir reserva:", error);
+                    alert("Pedido de exclusão enviado. (Aguardando backend ser implementado).");
+                    this.#saveSuccess();
+                }
+            });
         }
     }
 
 
-    // Exibe uma mensagem de erro.
+    #clearForm() {
+        if (this.#nameInput) this.#nameInput.value = "";
+        if (this.#classInput) this.#classInput.value = "";
+        if (this.#startTimeInput) this.#startTimeInput.value = "";
+        if (this.#endTimeInput) this.#endTimeInput.value = "";
+        if (this.#purposeInput) this.#purposeInput.value = "";
+    }
+
+
+    #resetToCreateMode() {
+        if (!this.#modal) return;
+
+        const modalTitle = this.#modal.querySelector('.reserve-title');
+
+        if (modalTitle) modalTitle.textContent = "Faça sua reserva";
+        if (this.#saveButton) this.#saveButton.textContent = "Salvar";
+        
+        if (this.#deleteButton) this.#deleteButton.style.display = "none";
+
+        this.#modal.removeAttribute('data-is-edit');
+        this.#modal.removeAttribute('data-orig-nome');
+        this.#modal.removeAttribute('data-orig-turma');
+        this.#modal.removeAttribute('data-orig-hrin');
+        this.#modal.removeAttribute('data-orig-hrfim');
+        this.#modal.removeAttribute('data-orig-obj');
+    }
+
+
     #showError(message) {
         if (this.#errorDiv) {
             this.#errorDiv.textContent = message;
@@ -165,7 +202,6 @@ export class ReservationModal {
     }
 
 
-    // Oculta a mensagem de erro.
     #hideError() {
         if (this.#errorDiv) {
             this.#errorDiv.style.display = "none";
@@ -173,10 +209,8 @@ export class ReservationModal {
     }
 
 
-    // Coleta os dados, valida e envia a reserva.
     async #save(event) {
         event.preventDefault();
-
         this.#hideError();
 
         const selectedDate = this.#getSelectedDate();
@@ -185,7 +219,6 @@ export class ReservationModal {
             this.#showError(
                 "Por favor, selecione um dia do calendário antes de salvar a reserva."
             );
-
             return;
         }
 
@@ -195,73 +228,83 @@ export class ReservationModal {
             this.#showError(
                 "Preencha todos os campos antes de salvar."
             );
-
             return;
         }
 
-        const payload = this.#buildReservationPayload(
-            formData,
-            selectedDate
-        );
+        const isEditMode = this.#modal.getAttribute('data-is-edit') === 'true';
+
+        if (isEditMode) {
+            const origNome = this.#modal.getAttribute('data-orig-nome');
+            const origTurma = this.#modal.getAttribute('data-orig-turma');
+            const origHrin = this.#modal.getAttribute('data-orig-hrin');
+            const origHrfim = this.#modal.getAttribute('data-orig-hrfim');
+            const origObj = this.#modal.getAttribute('data-orig-obj');
+
+            if (
+                formData.nome === origNome &&
+                formData.turma === origTurma &&
+                formData.hrInicio === origHrin &&
+                formData.hrFim === origHrfim &&
+                formData.obj === origObj
+            ) {
+                this.closeModal('reserve-modal');
+                return; 
+            }
+        }
+
+        const payload = {
+            nome: formData.nome,
+            turma: formData.turma,
+            data: selectedDate,
+            hrInicio: formData.hrInicio,
+            hrFim: formData.hrFim,
+            obj: formData.obj
+        };
 
         try {
-            await this.#sendReservation(payload);
+            const resposta = await fetch("/", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify(payload)
+            });
+
+            if (!resposta.ok) {
+                throw new Error("Erro no servidor ao salvar reserva.");
+            }
 
             this.#saveSuccess();
 
         } catch (error) {
-            console.error(
-                "Erro ao salvar reserva.",
-                error
-            );
-
-            this.#showError(
-                "Não foi possível conectar ao servidor."
-            );
+            console.error("Erro ao salvar reserva.", error);
+            
+            this.#showError("Não foi possível conectar ao servidor.");
         }
     }
 
 
-    // Obtém a data selecionada no calendário.
-    // Comunicação indireta com Calendar pelo HTML.
     #getSelectedDate() {
         if (!this.#modal) return null;
-
         return this.#modal.getAttribute('data-selected-date');
     }
 
 
-    // Recolhe os dados preenchidos no formulário.
     #getFormData() {
         return {
-            nome: this.#nameInput
-                ? this.#nameInput.value.trim()
-                : "",
-
-            turma: this.#classInput
-                ? this.#classInput.value.trim()
-                : "",
-
-            hrInicio: this.#startTimeInput
-                ? this.#startTimeInput.value.trim()
-                : "",
-
-            hrFim: this.#endTimeInput
-                ? this.#endTimeInput.value.trim()
-                : "",
-
-            obj: this.#purposeInput
-                ? this.#purposeInput.value.trim()
-                : ""
+            nome: this.#nameInput ? this.#nameInput.value.trim() : "",
+            turma: this.#classInput ? this.#classInput.value.trim() : "",
+            hrInicio: this.#startTimeInput ? this.#startTimeInput.value.trim() : "",
+            hrFim: this.#endTimeInput ? this.#endTimeInput.value.trim() : "",
+            obj: this.#purposeInput ? this.#purposeInput.value.trim() : ""
         };
     }
 
 
-    // Verifica se todos os campos foram preenchidos.
     #validateFormData(data) {
         return (
             data.nome !== "" &&
-            data.turma !== "" &&
+            data.turma !== "" && 
             data.hrInicio !== "" &&
             data.hrFim !== "" &&
             data.obj !== ""
@@ -269,45 +312,12 @@ export class ReservationModal {
     }
 
 
-    // Monta o objeto que será enviado ao servidor.
-    #buildReservationPayload(data, date) {
-        return {
-            nome: data.nome,
-            turma: data.turma,
-            data: date,
-            hrInicio: data.hrInicio,
-            hrFim: data.hrFim,
-            obj: data.obj
-        };
-    }
-
-
-    // Envia os dados da reserva ao backend.
-    async #sendReservation(payload) {
-        const resposta = await fetch("/", {
-            method: "POST",
-
-            headers: {
-                "Content-Type": "application/json"
-            },
-
-            body: JSON.stringify(payload)
-        });
-
-        if (!resposta.ok) {
-            throw new Error(
-                "Erro no servidor ao salvar reserva."
-            );
-        }
-
-        return resposta;
-    }
-
-
-    // Finaliza o processo após salvar a reserva.
     #saveSuccess() {
         this.closeModal('reserve-modal');
-
+        
+        // Define a flag de preservação para manter o dia atual após o reload programático
+        sessionStorage.setItem('preserveDate', 'true');
+        
         window.location.reload();
     }
 }

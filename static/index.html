@@ -95,6 +95,7 @@
     <!-- MODAL DE RESERVA -->
 
     <dialog id="reserve-modal">
+
       <div class="reserve-header">
         <h1 class="reserve-title">
             Faça sua reserva
@@ -103,6 +104,7 @@
           <i class="fa-solid fa-xmark"></i>
         </button>
       </div>
+
       <div class="reserve-body">
         <div class="input-group">
           <label for="nome">
@@ -136,9 +138,15 @@
         </label>
         <textarea type="text" id="objetivo" name="objetivo" placeholder="Resuma o objetivo de uso" required></textarea>
       </div>
-      <button class="salvar-btn" id="salvar-btn" data-modal="reserve-modal">
-        Salvar
-      </button>
+
+      <div class="modal-actions">
+        <button class="action-btn excluir-btn" id="excluir-btn" type="button" style="display: none;">
+          Excluir
+        </button>
+        <button class="action-btn salvar-btn" id="salvar-btn" type="button">
+          Salvar
+        </button>
+      </div>
       <div id="erro_reserva"></div>
     </dialog>
     

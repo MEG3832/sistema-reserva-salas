@@ -49,6 +49,19 @@
   transform: translateX(3px);
 }
 
+.event-arrow {
+  color: var(--dark);
+  font-size: 15px;
+  margin-left: auto; /* Empurra a flecha totalmente para a direita */
+  cursor: pointer;
+  transition: transform 0.2s ease;
+}
+
+.event-item:hover .event-arrow {
+  transform: translateX(3px);
+  color: var(--primary);
+}
+
 .event-color {
   width: 10px;
   height: 10px;

@@ -1,4 +1,3 @@
-
 export class Calendar {
 
     // ==================== ATRIBUTOS PRIVADOS ====================
@@ -34,7 +33,6 @@ export class Calendar {
 
 
     // Atualiza a data selecionada no modal.
-    // Comunicação indireta com ReservationModal pelo HTML.
     updateModalSelection(dateStr) {
         if (this.#modalElement) {
             this.#modalElement.setAttribute(
@@ -47,7 +45,6 @@ export class Calendar {
 
     // ==================== MÉTODOS PRIVADOS ====================
 
-    // Inicializa os elementos HTML.
     #initElements() {
         this.#monthYearEl = document.getElementById('month-year');
         this.#daysEl = document.getElementById('days');
@@ -64,40 +61,45 @@ export class Calendar {
     }
 
 
-    // Inicializa os estados e estruturas de dados.
+    // Inicializa os estados e estruturas de dados com controlo de refresh
     #initStates() {
         this.#events = new Map();
 
-    const savedDate = sessionStorage.getItem(
-        'calendarSelectedDate'
-    );
+        const preserve = sessionStorage.getItem('preserveDate');
+        const savedDate = sessionStorage.getItem('calendarSelectedDate');
 
-    if (savedDate) {
-        this.#selectedDate = this.#parseDateString(savedDate);
+        // Só mantém a data selecionada se a flag 'preserveDate' estiver ativa (veio de uma ação)
+        if (preserve === 'true' && savedDate) {
+            this.#selectedDate = this.#parseDateString(savedDate);
 
-        this.#currentDate = new Date(
-            this.#selectedDate.getFullYear(),
-            this.#selectedDate.getMonth(),
-            1
-        );
+            this.#currentDate = new Date(
+                this.#selectedDate.getFullYear(),
+                this.#selectedDate.getMonth(),
+                1
+            );
 
-    } else {
-        this.#currentDate = new Date();
-        this.#selectedDate = null;
+            // Consome a flag para que o próximo refresh manual volte para hoje
+            sessionStorage.removeItem('preserveDate');
+
+        } else {
+            // Refresh normal, recompile ou nova sessão: volta para o dia de hoje
+            sessionStorage.removeItem('calendarSelectedDate');
+            sessionStorage.removeItem('preserveDate');
+
+            this.#currentDate = new Date();
+            this.#selectedDate = null;
+        }
+
+        this.#monthNames = [
+            "January", "February", "March",
+            "April", "May", "June",
+            "July", "August", "September",
+            "October", "November", "December"
+        ];
     }
 
-    this.#monthNames = [
-        "January", "February", "March",
-        "April", "May", "June",
-        "July", "August", "September",
-        "October", "November", "December"
-    ];
-    }
 
-
-    // Inicializa os listeners dos elementos.
     #initListeners() {
-
         if (this.#prevMonthBtn) {
             this.#prevMonthBtn.addEventListener(
                 'click',
@@ -123,7 +125,6 @@ export class Calendar {
     }
 
 
-    // Navega para o mês anterior.
     #prevMonth() {
         this.#currentDate = new Date(
             this.#currentDate.getFullYear(),
@@ -135,14 +136,12 @@ export class Calendar {
     }
 
 
-    // Renderiza o mês anterior.
     #renderPrevMonth() {
         this.#resetSelectionPanel();
         this.#renderCalendar();
     }
 
 
-    // Navega para o próximo mês.
     #nextMonth() {
         this.#currentDate = new Date(
             this.#currentDate.getFullYear(),
@@ -154,14 +153,12 @@ export class Calendar {
     }
 
 
-    // Renderiza o próximo mês.
     #renderNextMonth() {
         this.#resetSelectionPanel();
         this.#renderCalendar();
     }
 
 
-    // Retorna o calendário para o mês atual.
     #goToday() {
         this.#currentDate = new Date();
 
@@ -175,7 +172,6 @@ export class Calendar {
     }
 
 
-    // Verifica se a data informada corresponde ao dia atual.
     #isToday(date) {
         const today = new Date();
 
@@ -187,7 +183,6 @@ export class Calendar {
     }
 
 
-    // Consulta as reservas no servidor.
     async #carregarReservas() {
         try {
             const resposta = await fetch("/api/reservas");
@@ -202,7 +197,6 @@ export class Calendar {
 
             this.#renderCalendar();
 
-            // Recupera a seleção após carregar as reservas.
             if (this.#selectedDate) {
                 const dateStr = this.#formatDateKey(
                     this.#selectedDate.getFullYear(),
@@ -222,26 +216,27 @@ export class Calendar {
     }
 
 
-    // Processa as reservas recebidas do servidor.
-    // Organiza as reservas em um Map, utilizando a data como chave.
     #processDataReservas(reservas) {
         this.#events.clear();
 
         reservas.forEach(reserva => {
-
             const dataChave = reserva.data;
 
             if (!this.#events.has(dataChave)) {
                 this.#events.set(dataChave, []);
             }
 
-            // Armazena o objeto Reserva completo.
             this.#events.get(dataChave).push(reserva);
+        });
+
+        this.#events.forEach((listaEventos) => {
+            listaEventos.sort((a, b) => {
+                return a.hrInicio.localeCompare(b.hrInicio);
+            });
         });
     }
 
 
-    // Calcula as informações necessárias para renderizar o calendário.
     #calculateData() {
         const year = this.#currentDate.getFullYear();
         const month = this.#currentDate.getMonth();
@@ -262,7 +257,6 @@ export class Calendar {
     }
 
 
-    // Renderiza o cabeçalho do calendário.
     #renderHeader() {
         const year = this.#currentDate.getFullYear();
         const month = this.#currentDate.getMonth();
@@ -274,13 +268,11 @@ export class Calendar {
     }
 
 
-    // Formata uma data para o padrão YYYY-MM-DD.
     #formatDateKey(year, month, day) {
         return `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
     }
 
 
-    // Verifica se uma data corresponde à data selecionada.
     #isSelected(date) {
         if (!this.#selectedDate) return false;
 
@@ -292,7 +284,6 @@ export class Calendar {
     }
 
 
-    // Renderiza os dias do calendário.
     #renderCalendar() {
         if (!this.#daysEl) return;
 
@@ -311,14 +302,9 @@ export class Calendar {
 
         this.#daysEl.innerHTML = '';
 
-
-        // Dias do mês anterior.
         for (let i = firstDayIndex; i > 0; i--) {
-
             const day = prevLastDay - i + 1;
-
             const date = new Date(year, month - 1, day);
-
             const dateKey = this.#formatDateKey(
                 date.getFullYear(),
                 date.getMonth() + 1,
@@ -326,7 +312,6 @@ export class Calendar {
             );
 
             const dayCell = document.createElement('div');
-
             dayCell.classList.add('day', 'other-month');
 
             if (this.#events.has(dateKey)) {
@@ -334,16 +319,11 @@ export class Calendar {
             }
 
             dayCell.textContent = day;
-
             this.#daysEl.appendChild(dayCell);
         }
 
-
-        // Dias do mês atual.
         for (let i = 1; i <= lastDay; i++) {
-
             const date = new Date(year, month, i);
-
             const dateKey = this.#formatDateKey(
                 year,
                 month + 1,
@@ -351,11 +331,8 @@ export class Calendar {
             );
 
             const dayCell = document.createElement('div');
-
             dayCell.classList.add('day');
-
             dayCell.textContent = i;
-
             dayCell.setAttribute('data-date', dateKey);
 
             if (this.#isToday(date)) {
@@ -373,12 +350,8 @@ export class Calendar {
             this.#daysEl.appendChild(dayCell);
         }
 
-
-        // Dias do próximo mês.
         for (let i = 1; i <= nextDays; i++) {
-
             const date = new Date(year, month + 1, i);
-
             const dateKey = this.#formatDateKey(
                 date.getFullYear(),
                 date.getMonth() + 1,
@@ -386,7 +359,6 @@ export class Calendar {
             );
 
             const dayCell = document.createElement('div');
-
             dayCell.classList.add('day', 'other-month');
 
             if (this.#events.has(dateKey)) {
@@ -394,13 +366,11 @@ export class Calendar {
             }
 
             dayCell.textContent = i;
-
             this.#daysEl.appendChild(dayCell);
         }
     }
 
 
-    // Atualiza o cabeçalho do painel de eventos.
     #updateEventHeader(dateObj) {
         if (!this.#eventDateEl) return;
 
@@ -414,7 +384,6 @@ export class Calendar {
     }
 
 
-    // Atualiza a lista de eventos de determinada data.
     #updateEventItemsList(dateStr) {
         if (!this.#eventListEl) return;
 
@@ -423,13 +392,10 @@ export class Calendar {
         const events = this.#events.get(dateStr);
 
         if (events && events.length > 0) {
-
             events.forEach(reserva => {
                 const eventElement = this.#createEvent(reserva);
-
                 this.#eventListEl.appendChild(eventElement);
             });
-
         } else {
             this.#eventListEl.innerHTML =
                 '<div class="no-events">No events scheduled for this day</div>';
@@ -437,7 +403,6 @@ export class Calendar {
     }
 
 
-    // Cria o elemento HTML que representa uma reserva.
     #createEvent(reserva) {
         const eventItem = document.createElement('div');
         eventItem.className = 'event-item';
@@ -454,15 +419,57 @@ export class Calendar {
         eventText.className = 'event-text';
         eventText.textContent = reserva.nome;
 
+        const eventArrow = document.createElement('i');
+        eventArrow.className = "fa-solid fa-right-long event-arrow";
+
         eventItem.appendChild(eventColor);
         eventItem.appendChild(eventTime);
         eventItem.appendChild(eventText);
+        eventItem.appendChild(eventArrow);
+
+        eventItem.addEventListener('click', () => {
+            this.#openEditModal(reserva);
+        });
 
         return eventItem;
     }
 
 
-    // Exibe os eventos de determinada data.
+    #openEditModal(reserva) {
+        const modal = document.getElementById('reserve-modal');
+        
+        const modalTitle = modal.querySelector('.reserve-title');
+        const salvarBtn = document.getElementById('salvar-btn');
+        const excluirBtn = document.getElementById('excluir-btn');
+        
+        const nomeInput = document.getElementById('nome');
+        const turmaInput = document.getElementById('turma');
+        const hrInInput = document.getElementById('hr_in');
+        const hrFimInput = document.getElementById('hr_fim');
+        const objetivoInput = document.getElementById('objetivo');
+
+        if (nomeInput) nomeInput.value = reserva.nome || '';
+        if (turmaInput) turmaInput.value = reserva.turma || '';
+        if (hrInInput) hrInInput.value = reserva.hrInicio || '';
+        if (hrFimInput) hrFimInput.value = reserva.hrFim || '';
+        if (objetivoInput) objetivoInput.value = reserva.obj || reserva.objetivo || '';
+
+        if (modalTitle) modalTitle.textContent = "Editar Reserva";
+        if (salvarBtn) salvarBtn.textContent = "Atualizar";
+        if (excluirBtn) excluirBtn.style.display = "block"; 
+
+        modal.dataset.reservationId = reserva.id || '';
+        modal.setAttribute('data-is-edit', 'true');
+        modal.setAttribute('data-orig-nome', reserva.nome || '');
+        modal.setAttribute('data-orig-turma', reserva.turma || '');
+        modal.setAttribute('data-orig-hrin', reserva.hrInicio || '');
+        modal.setAttribute('data-orig-hrfim', reserva.hrFim || '');
+        modal.setAttribute('data-orig-obj', reserva.obj || reserva.objetivo || '');
+
+        modal.showModal();
+    }
+
+
     #showEvents(dateStr) {
         if (!this.#eventPanel) return;
 
@@ -473,14 +480,10 @@ export class Calendar {
     }
 
 
-    // Adiciona o listener para seleção dos dias.
     #dayClickListeners() {
         if (!this.#daysEl) return;
 
-        // Delegação de eventos: o listener não precisa ser
-        // recriado toda vez que o calendário é renderizado.
         this.#daysEl.addEventListener('click', (event) => {
-
             const dayCell = event.target.closest('.day');
 
             if (!dayCell || dayCell.classList.contains('other-month')) {
@@ -496,24 +499,20 @@ export class Calendar {
     }
 
 
-    // Seleciona uma data no calendário.
     #daySelection(dateStr) {
         this.#selectedDate = this.#parseDateString(dateStr);
 
-    sessionStorage.setItem(
-        'calendarSelectedDate',
-        dateStr
-    );
+        sessionStorage.setItem(
+            'calendarSelectedDate',
+            dateStr
+        );
 
-    this.updateModalSelection(dateStr);
-
-    this.#renderCalendar();
-
-    this.#showEvents(dateStr);
+        this.updateModalSelection(dateStr);
+        this.#renderCalendar();
+        this.#showEvents(dateStr);
     }
 
 
-    // Converte uma string YYYY-MM-DD em um objeto Date.
     #parseDateString(dateStr) {
         const [year, month, day] = dateStr.split('-').map(Number);
 
@@ -521,11 +520,11 @@ export class Calendar {
     }
 
 
-    // Limpa a seleção e o painel de eventos.
     #resetSelectionPanel() {
         this.#selectedDate = null;
 
         sessionStorage.removeItem('calendarSelectedDate');
+        sessionStorage.removeItem('preserveDate');
 
         if (this.#modalElement) {
             this.#modalElement.removeAttribute('data-selected-date');
