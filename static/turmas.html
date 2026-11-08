@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Turmas</title>
+  <link rel="stylesheet" href="css/turmas.css"> 
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"> <!-- link para a bibiotaca de ícones -->
+</head>
+
+<body>
+
+  <!-- BARRA DE NAVEGAÇÃO -->
+   
+  <div id="navbar-container"></div>
+
+  <!-- BOTÃO DE ADIÇÃO + BARRA DE PESQUISA -->
+
+  <div class = "page" id = "page">
+    <div class = "page-header" id = "page-header">
+      <div class = "page-title" id = "page-title">
+        Turmas Cadastradas
+      </div>
+      <div class = "actions" id = "actions">
+        <button class = "open-modal add-btn" data-modal="class-modal" type="button">
+          <i class="fa-solid fa-plus"></i> Turma
+        </button>
+        <div class="search-box">
+        <input 
+          type="text"
+          id="search-input"
+          placeholder="Pesquisar turmas...">
+          <i class="fa-solid fa-magnifying-glass"></i>
+        </div>
+      </div>
+    </div>
+
+  <!-- LISTA DE TURMAS -->
+
+    <div class = "class-panel" style="width: 100%; max-width: 100%;">
+      <div class = "class-list" id="turmas-list">
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL -->
+
+    <dialog id="class-modal">
+
+      <div class="modal-header">
+        <h1 class="modal-title">
+            Adione a turma
+        </h1>
+        <button class="close-modal close-modal" data-modal="class-modal">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <div class="class-body">
+        <div class="input-group">
+          <label for="nome">
+            Nome
+          </label>
+          <input type="text" id="nome" name="nome" placeholder="Ex: 1ºA, 2ºB, ..." required>
+        </div>
+      <div class="input-group">
+        <label for="turno">
+          Turno
+        </label>
+        <input type="text" id="turno" name="turno" placeholder="Ex: Manhã, Tarde, Noite" required>
+    </div>
+      <div class="input-group">
+          <label for="Sala">
+            Sala
+          </label>
+          <input type="text" id="sala" name="sala" placeholder="Ex: Sala 102, ..." required>
+      </div>
+
+      <div class="modal-actions">
+        <button class="action-btn excluir-btn" id="excluir-btn" type="button" style="display: none;">
+          Excluir
+        </button>
+        <button class="action-btn salvar-btn" id="salvar-btn" type="button">
+          Salvar
+        </button>
+      </div>
+      <div id="erro"></div>
+    </dialog>
+
+  <script type="module" src="js/turmas_main.js"></script>
+</body>
+</html>

@@ -79,7 +79,7 @@ dialog::backdrop {
 .input-group textarea:focus {
     outline: none;
     border-color: var(--accent);
-    box-shadow: 0 0 0 3px rgba(217, 181, 90, 0.25);
+    box-shadow: 0 0 0 1px rgba(217, 181, 90, 0.25);
 }
 
 .input-group textarea {
@@ -128,7 +128,7 @@ dialog::backdrop {
 
 .salvar-btn:hover {
   transform: translateY(-2px);
-  box-shadow: 0 4px 12px rgba(217, 181, 90, 0.3);
+  box-shadow: 0 2px 12px rgba(217, 181, 90, 0.3);
 }
 
 /* Botão de Excluir (Vermelho discreto e elegante) */

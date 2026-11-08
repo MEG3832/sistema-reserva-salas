@@ -92,6 +92,41 @@ FEconnection::FEconnection(ConjuntoReservas& r) : reservas(r) {}
         return response(200);
     });
 
+    // Adicionei essa rota para a página de Turmas
+    CROW_ROUTE(app, "/turmas")([](){
+        // Aqui ele lê o ficheiro HTML de turmas e o devolve como resposta
+        crow::response res;
+        res.code = 200;
+        res.set_header("Content-Type", "text/html; charset=utf-8");
+        
+        std::ifstream file("static/turmas.html");
+        if (file) {
+            std::string str((std::istreambuf_iterator<char>(file)), std::istreambuf_iterator<char>());
+            res.body = str;
+        } else {
+            res.code = 404;
+            res.body = "<h1>Página de Turmas não encontrada</h1>";
+        }
+        return res;
+    });
+
+    // Adicionei essa rota para a página de Usuários
+    CROW_ROUTE(app, "/usuarios")([](){
+        crow::response res;
+        res.code = 200;
+        res.set_header("Content-Type", "text/html; charset=utf-8");
+        
+        std::ifstream file("usuarios.html");
+        if (file) {
+            std::string str((std::istreambuf_iterator<char>(file)), std::istreambuf_iterator<char>());
+            res.body = str;
+        } else {
+            res.code = 404;
+            res.body = "<h1>Página de Usuários não encontrada</h1>";
+        }
+        return res;
+    });
+
     CROW_ROUTE(app,"/api/reservas")([this](){
         wvalue lista;
         vector<Reserva>v=reservas.listar();
