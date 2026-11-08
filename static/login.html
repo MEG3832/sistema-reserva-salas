@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login</title>
+  <link rel="stylesheet" href="css/login.css"> 
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"> <!-- link para a bibiotaca de ícones -->
+</head>
+
+<body>
+    <div class = "login-panel" id = "login-panel">
+
+        <div class = "login-header">
+            <div class="logo">
+                <img src="static/simbolo_escola_login.jpeg" alt="Símbolo Escola Francisco Derosso">
+            </div>
+            <h1 class = "login-title">
+                Entrar na sua conta
+            </h1>
+        </div>
+
+        <div class = "reserve-body">
+            <div class = "input-group">
+                <label for = "email">
+                    Email
+                </label>
+                <input type = "email"
+                       id = "email"
+                       name = "email"
+                       placeholder = "nome@exemplo.com">
+            </div>
+            <div class = "input-group">
+                <label for = "password">
+                    Password
+                </label>
+                <input 
+                    type = "password"
+                    id = "password"
+                    name = "password"
+                    placeholder = "••••••••">
+            </div>
+            <div class = "password-options">
+                <div class = "remember-password">
+                    <input
+                        type = "checkbox"
+                        name = "remember-password"
+                        id = "remember-password">
+                    <label for = "remember-password">Lembrar senha</label>
+                </div>
+            </div>
+            <button class="entrar-btn" id="entrar-btn">
+                Entrar
+            </button>
+            <div class = "erro-login" id="erro-login"></div>
+        </div>
+    </div>
+
+    <script src = "js/Login.js"></script>
+
+</body>
+
+</html>

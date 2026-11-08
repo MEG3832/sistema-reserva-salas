@@ -4,3 +4,7 @@
 @import url('event_panel.css');
 @import url('reservation_modal.css');
 @import url('navbar.css');
+
+body {
+    background: linear-gradient(135deg, #f5f7fa 0%, #dfe6e9 100%);  
+}

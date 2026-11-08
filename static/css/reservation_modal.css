@@ -79,7 +79,7 @@ dialog::backdrop {
 .input-group textarea:focus {
     outline: none;
     border-color: var(--accent);
-    box-shadow: 0 0 0 3px rgba(217, 181, 90, 0.25);;
+    box-shadow: 0 0 0 3px rgba(217, 181, 90, 0.25);
 }
 
 .input-group textarea {
@@ -100,18 +100,6 @@ dialog::backdrop {
   margin: 0;  
 }
 
-#erro_reserva {
-  color: #d9534f;
-  background-color: #f2dede;
-  border: 1px solid #ebccd1;
-  padding: 8px 12px;
-  border-radius: var(--radius); /* Padronizado */
-  display: none;
-  margin-top: 5px;
-  width: 100%;
-  font-size: 0.9rem;
-}
-
 .salvar-btn {
   display: block;
   width: 100%;
@@ -130,4 +118,17 @@ dialog::backdrop {
 .salvar-btn:hover {
   transform: translateY(-2px);  
   box-shadow: 0 4px 12px rgba(217, 181, 90, 0.3);
+}
+
+#erro_reserva {
+  color: #d9534f;
+  background-color: #f2dede;
+  border: 1px solid #ebccd1;
+  padding: 12px 12px;
+  border-radius: var(--radius_sec);
+  display: none;
+  margin-top: 5px;
+  width: 100%;
+  font-size: 15px;
+  text-align: center;
 }

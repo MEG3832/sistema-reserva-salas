@@ -14,7 +14,7 @@
 <body>
   <nav class="navbar">
     <div class="logo">
-      <img src="static/simbolo_escola.jpeg" alt="Símbolo Escola Francisco Derosso">
+      <img src="static/simbolo_escola_navbar.jpeg" alt="Símbolo Escola Francisco Derosso">
     </div>
     <ul class="nav-links">
       <li><a href="#">Home</a></li>
@@ -26,11 +26,12 @@
   </nav>
 </body>
 
-
-<!-- CALENDÁRIO -->
 <body>
   <div class="container"> 
     <div class="calendar-container">
+
+    <!-- CALENDÁRIO -->
+
       <div class="calendar-header">
         <div class="nav-buttons">
           <button class="nav-btn" id="prev-month">
@@ -70,6 +71,8 @@
       </div>
     </div>
 
+    <!-- PAINEL DE EVENTOS -->
+
     <div class="event-panel" id="event-panel">
       <div class="event-header">
         <div class="event-date" id="event-date">
@@ -88,6 +91,8 @@
       </div>
     </div>
   </div>
+
+    <!-- MODAL DE RESERVA -->
 
     <dialog id="reserve-modal">
       <div class="reserve-header">
@@ -131,10 +136,10 @@
         </label>
         <textarea type="text" id="objetivo" name="objetivo" placeholder="Resuma o objetivo de uso" required></textarea>
       </div>
-      <div id="erro_reserva"></div>
       <button class="salvar-btn" id="salvar-btn" data-modal="reserve-modal">
         Salvar
       </button>
+      <div id="erro_reserva"></div>
     </dialog>
     
   <script type="module" src="js/main.js"></script>

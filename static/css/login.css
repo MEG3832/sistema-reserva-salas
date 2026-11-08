@@ -1,0 +1,181 @@
+@import url('base.css');
+
+body {
+    background: var(--secondary); 
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.login-panel {
+    display: flex;
+    flex-direction: column;
+    width: 450px;
+    background-color: white;
+    border-radius: var(--radius);
+    gap: 30px;
+    padding: 25px 30px;
+    transition: all 0.3s ease;
+}
+
+.login-panel:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 8px 25px rgba(31, 94, 155, 0.12);
+}
+
+.login-header {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    gap: 16px;
+    width: 100%;
+}
+
+.logo {
+  display: flex;
+  align-items: center;
+}
+
+.logo img {
+  height: 130px;
+  width: auto;
+  border-radius: 50%;
+}
+
+.login-title {
+    font-size: 23px;
+    font-weight: 550;
+    color: var(--secondary)
+}
+
+.login-body {
+  display: flex;
+  flex-direction: column;
+}
+
+.input-group {
+  display: flex;
+  flex-direction: column;
+  width: 97,5%;
+  gap: 6px;
+}
+
+.input-group label {
+  font-size: 16px;
+  font-weight: 500;
+  color: var(--dark);
+  text-align: left;
+}
+
+.input-group + .input-group {
+  margin-top: 16px; 
+}
+
+.input-group input,
+.input-group textarea {
+  border: 1px solid #cbd5e1;
+  background: var(--light);
+  border-radius: var(--radius_sec);; /* Padronizado */
+  padding: 10px 14px;
+  font-size: 0.9rem;
+  color: var(--dark);
+  width: 100%;
+  transition: all 0.2s ease;
+}
+
+.input-group input:focus,
+.input-group textarea:focus {
+    outline: none;
+    border-color: var(--accent);
+    box-shadow: 0 0 0 1px rgba(217, 181, 90, 0.25);
+}
+
+.input-group textarea {
+    resize: none;
+    min-height: 100px;
+}
+
+.password-options {
+    margin-top: 16px;
+}
+
+.remember-password {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 16px;
+    color: var(--secondary);
+    cursor: pointer;
+    width: fit-content;
+}
+
+.remember-password input,
+.remember-password label {
+    cursor: pointer;
+}
+
+.remember-password input[type="checkbox"] {
+    appearance: none;
+    width: 13px;
+    height: 13px;
+    border: 1.5px solid var(--secondary); /* Cor da borda quando desmarcado */
+    border-radius: 4px; /* Cantos arredondados bonitos */
+    background-color: var(--light);
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s ease;
+}
+
+/* 2. Estilo quando a caixinha estiver MARCADA */
+.remember-password input[type="checkbox"]:checked {
+    background-color: var(--accent); /* Cor de fundo da caixa preenchida */
+    border-color: var(--accent);
+}
+
+
+.remember-password input[type="checkbox"]:checked::after {
+    content: "";
+    width: 5px;
+    height: 10px;
+    border: solid var(--light);
+    border-width: 0 2px 2px 0;
+    transform: rotate(45deg);
+    margin-bottom: 2px;
+}
+
+.entrar-btn {
+  display: block;
+  width: 100%;
+  padding: 12px;
+  background: linear-gradient(135deg, var(--secondary) 0%, var(--primary) 100%);
+  color: white;
+  border: none;
+  border-radius: var(--radius); /* Padronizado */
+  font-size: 16px;
+  font-weight: 600;
+  margin-top: 16px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.entrar-btn:hover {
+  transform: translateY(-2px);  
+  box-shadow: 0 4px 12px rgba(217, 181, 90, 0.3);
+}
+
+.erro-login {
+  color: #d9534f;
+  background-color: #f2dede;
+  border: 1px solid #ebccd1;
+  padding: 12px 12px;
+  border-radius: var(--radius_sec);
+  display: none;
+  margin-top: 16px;
+  width: 100%;
+  font-size: 15px;
+  text-align: center;
+}
+

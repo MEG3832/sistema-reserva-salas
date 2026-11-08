@@ -27,6 +27,18 @@ FEconnection::FEconnection(ConjuntoReservas& r) : reservas(r) {}
         que fique de acordo com as regras do json e entao vai devolver tudo no formato json.
     */
 
+    // Adicionei um path aleatório para o login só para que eu conseguisse fazer o frontend
+
+    CROW_ROUTE(app, "/login")([this](const request&, response& res){
+        string filepath = "static/login.html";
+        if(filesystem::exists(filepath))
+            res.set_static_file_info(filepath);
+        else {
+            res.code = 404;
+            res.write("<h1>login.html nao encontrado</h1>");
+        }
+        res.end();
+    });
 
     CROW_ROUTE(app,"/")([this](const request&, response& res){
     //meio desnecessário verificar sendo que o index é um arquivo html estático, mas ok...
@@ -53,7 +65,7 @@ FEconnection::FEconnection(ConjuntoReservas& r) : reservas(r) {}
         return response(404);
     });
 
-    // Adicionei as duas linhas abaixo porque o js e o css não estavam sendo encontrados
+    // Adicionei os dois blocos abaixo porque o js e o css não estavam sendo encontrados
     CROW_ROUTE(app, "/js/<string>")([this](string filename){
         string filepath = "static/js/" + filename;
         if(filesystem::exists(filepath)) {
