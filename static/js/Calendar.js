@@ -91,10 +91,10 @@ export class Calendar {
         }
 
         this.#monthNames = [
-            "January", "February", "March",
-            "April", "May", "June",
-            "July", "August", "September",
-            "October", "November", "December"
+            "Janeiro", "Fevereiro", "Março",
+            "Abril", "Maio", "Junho",
+            "Julho", "Agosto", "Setembro",
+            "Outubro", "Novembro", "Dezembro"
         ];
     }
 
@@ -375,7 +375,7 @@ export class Calendar {
         if (!this.#eventDateEl) return;
 
         this.#eventDateEl.textContent =
-            dateObj.toLocaleDateString('en-US', {
+            dateObj.toLocaleDateString('pt-BR', {
                 weekday: 'long',
                 month: 'long',
                 day: 'numeric',
@@ -398,7 +398,7 @@ export class Calendar {
             });
         } else {
             this.#eventListEl.innerHTML =
-                '<div class="no-events">No events scheduled for this day</div>';
+                '<div class="no-events">Nenhum evento foi marcado nesse dia</div>';
         }
     }
 

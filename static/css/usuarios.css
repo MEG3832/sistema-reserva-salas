@@ -1,0 +1,142 @@
+@import url('base.css');
+@import url('navbar.css');
+@import url('user_modal.css');
+
+body {
+    background: linear-gradient(135deg, #f5f7fa 0%, #dfe6e9 100%);  
+}
+
+.page {
+    display: flex;
+    flex-direction: column; 
+    gap: 40px;
+    margin: 0px 480px 0px 100px;
+}
+
+.page-header {
+    display: flex;
+    flex-direction: column; 
+    gap: 40px;
+}
+
+.page-title {
+    font-size: 30px;
+    font-weight: 600;
+    color: var(--secondary);
+}
+
+.actions {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+/* =========== BOTÃO ADICIONAR =========== */ 
+
+.add-btn {
+    width: 7%;
+    padding: 7px;
+    background: linear-gradient(135deg, var(--accent) 0%, #B89335 100%);
+    color: white;
+    gap: 10px;
+    border: none;
+    border-radius: var(--radius);
+    font-size: 15px;
+    font-weight: 550;
+    cursor: pointer;  
+    transition: all 0.3s ease;
+}
+
+.add-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(217, 181, 90, 0.3);
+}
+
+/* =========== BARRA DE PESQUISA =========== */ 
+
+.search-box {
+    position: relative;
+    display: flex;
+    align-items: center;
+    width: 280px;
+}
+
+.search-box input {
+    width: 100%;
+    padding: 10px 15px 10px 45px;
+    background-color: var(--light, #ffffff);
+    border: 1px solid #d1d5db;
+    border-radius: var(--radius);
+    font-size: 14px;
+    color: var(--dark);
+    outline: none;
+    transition: all 0.3s ease;
+}
+
+.search-box input:hover {
+    border-color: #9ca3af;
+}
+
+.search-box input:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 1px rgba(217, 181, 90, 0.15);
+}
+
+.search-box i {
+    position: absolute;
+    left: 15px;
+    color: #9ca3af;
+    font-size: 14px;
+    pointer-events: none;
+    transition: all 0.3s;
+}
+
+.search-box input:focus + i {
+    color: var(--accent);
+}
+
+/* =========== LISTA DE USUÁRIOS =========== */ 
+
+.user-item {
+    padding: 1rem 1.2rem;
+    margin-bottom: 0.8rem;
+    background: var(--event-panel-bg);
+    border-radius: var(--radius_sec, 6px);
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    border: 1px solid rgba(0, 0, 0, 0.03);
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.user-item:hover {
+    transform: translateX(3px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+}
+
+.user-color {
+    width: 10px;
+    height: 10px;
+    border-radius: 3px;
+    background: var(--accent);
+    flex-shrink: 0;
+}
+
+.user-info {
+    display: flex;
+    align-items: center;
+    gap: 150px;
+    flex-grow: 1;
+}
+
+.user-nome {
+    font-weight: 600;
+    color: var(--primary);
+    min-width: 150px;
+}
+
+.user-email {
+    color: #666;
+    font-size: 0.95rem;
+}

@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Usuários</title>
+  <link rel="stylesheet" href="css/usuarios.css"> 
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"> <!-- link para a bibiotaca de ícones -->
+</head>
+
+<body>
+
+  <!-- BARRA DE NAVEGAÇÃO -->
+   
+  <div id="navbar-container"></div>
+
+  <!-- BOTÃO DE ADIÇÃO + BARRA DE PESQUISA -->
+
+  <div class = "page" id = "page">
+    <div class = "page-header" id = "page-header">
+      <div class = "page-title" id = "page-title">
+        Usuários Cadastrados
+      </div>
+      <div class = "actions" id = "actions">
+        <button class = "open-modal add-btn" data-modal="user-modal" type="button">
+          <i class="fa-solid fa-plus"></i> Usuário
+        </button>
+        <div class="search-box">
+        <input 
+          type="text"
+          id="search-input"
+          placeholder="Pesquisar usuários...">
+          <i class="fa-solid fa-magnifying-glass"></i>
+        </div>
+      </div>
+    </div>
+
+  <!-- LISTA DE USUÁRIOS -->
+
+    <div class = "user-panel" style="width: 100%; max-width: 100%;">
+      <div class = "user-list" id="user-list">
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL -->
+
+    <dialog id="user-modal">
+
+      <div class="modal-header">
+        <h1 class="modal-title">
+            Adione o usuário
+        </h1>
+        <button class="close-modal close-modal" data-modal="user-modal">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <div class="user-body">
+        <div class="input-group">
+          <label for="nome">
+            Nome
+          </label>
+          <input type="text" id="nome" name="nome" placeholder="Elvis Presley" required>
+        </div>
+      <div class="input-group">
+        <label for="email">
+          Email
+        </label>
+        <input type="text" id="email" name="email" placeholder="nome@exemplo.com" required>
+    </div>
+      <div class="input-group">
+          <label for="password">
+            Senha
+          </label>
+          <input type="text" id="password" name="password" placeholder="••••••••" required>
+      </div>
+
+      <div class="modal-actions">
+        <button class="action-btn excluir-btn" id="excluir-btn" type="button" style="display: none;">
+          Excluir
+        </button>
+        <button class="action-btn salvar-btn" id="salvar-btn" type="button">
+          Salvar
+        </button>
+      </div>
+      <div id="erro"></div>
+    </dialog>
+
+  <script type="module" src="js/usuarios_main.js"></script>
+</body>
+</html>

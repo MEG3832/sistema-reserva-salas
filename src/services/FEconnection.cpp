@@ -116,7 +116,7 @@ FEconnection::FEconnection(ConjuntoReservas& r) : reservas(r) {}
         res.code = 200;
         res.set_header("Content-Type", "text/html; charset=utf-8");
         
-        std::ifstream file("usuarios.html");
+        std::ifstream file("static/usuarios.html");
         if (file) {
             std::string str((std::istreambuf_iterator<char>(file)), std::istreambuf_iterator<char>());
             res.body = str;
