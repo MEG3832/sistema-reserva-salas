@@ -3,6 +3,8 @@
 #include "services/ConjuntoReservas.hpp"
 #include "services/FEconnection.hpp"
 #include "services/DBManager.hpp"
+#include "services/AuthManager.hpp"
+
 
 using namespace std;
 using namespace crow;
@@ -20,8 +22,9 @@ int main(){
     }
     SimpleApp app;  
     ConjuntoReservas r(db);
+    AuthManager auth(db);
 
-    FEconnection conexao(r);
+    FEconnection conexao(r,auth);
     conexao.fazcoisas(app);
 
     app.port(18080).multithreaded().run();

@@ -7,7 +7,7 @@ using namespace crow;
 using namespace std;
 
 
-FEconnection::FEconnection(ConjuntoReservas& r) : reservas(r) {}
+FEconnection::FEconnection(ConjuntoReservas& r, AuthManager& a) : reservas(r), auth(a) {}
 
     void FEconnection::fazcoisas(SimpleApp &app){
 
@@ -29,8 +29,14 @@ FEconnection::FEconnection(ConjuntoReservas& r) : reservas(r) {}
     */
 
     // Adicionei um path aleatório para o login só para que eu conseguisse fazer o frontend
+    
 
-    CROW_ROUTE(app, "/login")([this](const request&, response& res){
+
+    // GET /login encerra a sessao atual (usado ao clicar em Log Out) e exibe login.html
+    CROW_ROUTE(app, "/login")([this](const request& req, response& res){
+        auth.encerrarSessao(req);
+        res.add_header("Set-Cookie", "session_token=; Path=/; Max-Age=0; HttpOnly");
+
         string filepath = "static/login.html";
         if(filesystem::exists(filepath))
             res.set_static_file_info(filepath);
@@ -41,51 +47,78 @@ FEconnection::FEconnection(ConjuntoReservas& r) : reservas(r) {}
         res.end();
     });
 
-    CROW_ROUTE(app,"/")([this](const request&, response& res){
-    //meio desnecessário verificar sendo que o index é um arquivo html estático, mas ok...
+    // POST /api/login chamado pelo Login.js
+    CROW_ROUTE(app, "/api/login").methods(HTTPMethod::POST)([this](const request& req) {
+        rvalue json = load(req.body);
+        if (!json) return response(400, "JSON invalido");
 
-        if(filesystem::exists("static/index.html"))          //se o arquivo index existe, pega seus valores
-            res.set_static_file_info("static/index.html");
-        else{                                         //senao deu ruim né, durrr
-            res.code = 404;
-            res.set_header("Content-Type","text/html; charset=utf-8");   //setta que vai devolver um valor configurado em html
-            res.write("<h1>Deu merda,n encontrou arquivo estatico</h1>");  //auto explicativo
+        string email = json["email"].s();
+        string password = json["password"].s();
+        bool remember = json.has("remember") && json["remember"].t() == crow::json::type::True;
+
+        try {
+            string token = auth.autenticar(email, password);
+            if (token.empty()) {
+                return response(401, "E-mail ou senha incorretos.");
+            }
+
+            wvalue body;
+            body["redirectUrl"] = "/";
+
+            response res(200, body);
+            string cookie = "session_token=" + token + "; Path=/; HttpOnly; SameSite=Lax";
+            if (remember) {
+                cookie += "; Max-Age=2592000"; // 30 dias
+            }
+            res.add_header("Set-Cookie", cookie);
+            return res;
+        } catch (const sql::SQLException& e) {
+            return response(500, e.what());
+        }
+    });
+
+    // GET /api/me informa ao frontend quem esta logado
+    CROW_ROUTE(app, "/api/me")([this](const request& req) {
+        auto sessao = auth.obterSessao(req);
+        if (!sessao) return response(401);
+
+        wvalue body;
+        body["id"] = sessao->id;
+        body["nome"] = sessao->nome;
+        body["email"] = sessao->email;
+        body["tipo"] = sessao->tipo;
+        return response(200, body);
+    });
+
+    // GET / exige estar logado; caso contrario redireciona para /login
+    CROW_ROUTE(app, "/")([this](const request& req, response& res){
+        if (!auth.obterSessao(req)) {
+            res.code = 302;
+            res.add_header("Location", "/login");
+            res.end();
+            return;
         }
 
+        if(filesystem::exists("static/index.html"))
+            res.set_static_file_info("static/index.html");
+        else{
+            res.code = 404;
+            res.set_header("Content-Type","text/html; charset=utf-8");
+            res.write("<h1>Nao encontrou arquivo estatico</h1>");
+        }
         res.end();
     });
 
-    // Adicionei os dois blocos abaixo porque o js e o css não estavam sendo encontrados
+    // POST / e POST /delete exigem estar logado
+    CROW_ROUTE(app, "/").methods(HTTPMethod::POST)([this](const request& r){
+        if (!auth.obterSessao(r)) return response(401, "Nao autenticado");
 
-
-    CROW_ROUTE(app, "/css/<string>")([this](string filename){
-        string filepath = "static/css/" + filename;
-        if(filesystem::exists(filepath)) {
-            response res;
-            res.set_static_file_info(filepath);
-            res.set_header("Content-Type", "text/css");
-            return res;
-        }
-        return response(404);
-    });
-
-
-    CROW_ROUTE(app, "/js/<string>")([this](string filename){
-        string filepath = "static/js/" + filename;
-        if(filesystem::exists(filepath)) {
-            response res;
-            res.set_static_file_info(filepath);
-            res.set_header("Content-Type", "application/javascript");
-            return res;
-        }
-        return response(404);
-    });
-
-    CROW_ROUTE(app,"/").methods(HTTPMethod::POST)([this](const request & r){
         rvalue json = load(r.body);
         if(!json) return response(400, "JSON invalido");
 
-        string id = (json.has("id") && json["id"].t() == crow::json::type::String) ? string(json["id"].s()) : "";
+        string id = (json.has("id") && json["id"].t() == crow::json::type::String)
+                        ? string(json["id"].s())
+                        : "";
         string nome = json["nome"].s();
         string turma = json["turma"].s();
         string data = json["data"].s();
@@ -93,12 +126,18 @@ FEconnection::FEconnection(ConjuntoReservas& r) : reservas(r) {}
         string hrFim = json["hrFim"].s();
         string objetivo = json["obj"].s();
 
-        Reserva res(id,nome,turma,data,hrInicio,hrFim,objetivo);
+        Reserva res(id, nome, turma, data, hrInicio, hrFim, objetivo);
+
         try {
-            if(id.empty())
-            {   if(!reservas.add(res)) return response(409, "Ja existe uma reserva nesse horario.");}
-            else
-                if(!reservas.atualizar(res)){ return response(409, "Conflito de horario ou reserva nao encontrada.");}
+            if (id.empty()) {
+                if (!reservas.add(res)) {
+                    return response(409, "Ja existe uma reserva nesse horario.");
+                }
+            } else {
+                if (!reservas.atualizar(res)) {
+                    return response(409, "Conflito de horario ou reserva nao encontrada.");
+                }
+            }
             return response(200);
         } catch (const sql::SQLException& e) {
             return response(500, e.what());
@@ -106,6 +145,8 @@ FEconnection::FEconnection(ConjuntoReservas& r) : reservas(r) {}
     });
 
     CROW_ROUTE(app, "/delete").methods(HTTPMethod::POST)([this](const request& r) {
+        if (!auth.obterSessao(r)) return response(401, "Nao autenticado");
+
         rvalue json = load(r.body);
         if (!json || !json.has("id")) return response(400, "ID nao informado");
 
@@ -119,13 +160,24 @@ FEconnection::FEconnection(ConjuntoReservas& r) : reservas(r) {}
         }
     });
 
-    // Adicionei essa rota para a página de Turmas
-    CROW_ROUTE(app, "/turmas")([](){
-        // Aqui ele lê o ficheiro HTML de turmas e o devolve como resposta
+    // GET /turmas exige login + perfil admin
+    CROW_ROUTE(app, "/turmas")([this](const request& req){
+        auto sessao = auth.obterSessao(req);
+        if (!sessao) {
+            response res(302);
+            res.add_header("Location", "/login");
+            return res;
+        }
+        if (sessao->tipo != "admin") {
+            response res(302);
+            res.add_header("Location", "/");
+            return res;
+        }
+
         crow::response res;
         res.code = 200;
         res.set_header("Content-Type", "text/html; charset=utf-8");
-        
+
         std::ifstream file("static/turmas.html");
         if (file) {
             std::string str((std::istreambuf_iterator<char>(file)), std::istreambuf_iterator<char>());
@@ -137,12 +189,24 @@ FEconnection::FEconnection(ConjuntoReservas& r) : reservas(r) {}
         return res;
     });
 
-    // Adicionei essa rota para a página de Usuários
-    CROW_ROUTE(app, "/usuarios")([](){
+    // GET /usuarios exige login + perfil admin
+    CROW_ROUTE(app, "/usuarios")([this](const request& req){
+        auto sessao = auth.obterSessao(req);
+        if (!sessao) {
+            response res(302);
+            res.add_header("Location", "/login");
+            return res;
+        }
+        if (sessao->tipo != "admin") {
+            response res(302);
+            res.add_header("Location", "/");
+            return res;
+        }
+
         crow::response res;
         res.code = 200;
         res.set_header("Content-Type", "text/html; charset=utf-8");
-        
+
         std::ifstream file("static/usuarios.html");
         if (file) {
             std::string str((std::istreambuf_iterator<char>(file)), std::istreambuf_iterator<char>());
@@ -154,10 +218,36 @@ FEconnection::FEconnection(ConjuntoReservas& r) : reservas(r) {}
         return res;
     });
 
-    CROW_ROUTE(app,"/api/reservas")([this](){
+    CROW_ROUTE(app, "/api/reservas")([this](const request& req){
+        if (!auth.obterSessao(req)) return response(401);
+
         wvalue lista;
-        vector<Reserva>v=reservas.listar();
-        for(int i=0;i<(int)v.size();i++) lista[i]=v[i].toJSON();
-        return lista;
+        vector<Reserva> v = reservas.listar();
+        for(int i = 0; i < (int)v.size(); i++) lista[i] = v[i].toJSON();
+        return response(200, lista);
     });
+
+
+    CROW_ROUTE(app, "/css/<string>")([this](string filename){
+        string filepath = "static/css/" + filename;
+        if(filesystem::exists(filepath)) {
+            response res;
+            res.set_static_file_info(filepath);
+            res.set_header("Content-Type", "text/css");
+            return res;
+        }
+        return response(404);
+    });
+
+    CROW_ROUTE(app, "/js/<string>")([this](string filename){
+        string filepath = "static/js/" + filename;
+        if(filesystem::exists(filepath)) {
+            response res;
+            res.set_static_file_info(filepath);
+            res.set_header("Content-Type", "application/javascript");
+            return res;
+        }
+        return response(404);
+    });
+
 }
