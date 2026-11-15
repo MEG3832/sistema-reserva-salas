@@ -125,20 +125,17 @@ export class ReservationModal {
                 event.preventDefault();
                 this.#hideError();
 
-                const origNome = this.#modal.getAttribute('data-orig-nome');
-                const origHrin = this.#modal.getAttribute('data-orig-hrin');
-                const selectedDate = this.#getSelectedDate();
+                const reservationId = this.#modal.dataset.reservationId;
+                
 
-                if (!origNome || !origHrin) {
+                if (!reservationId) {
                     this.#showError("Erro ao identificar a reserva para exclusão.");
                     return;
                 }
 
                 const payload = {
                     acao: "deletar",
-                    nome: origNome,
-                    hrInicio: origHrin,
-                    data: selectedDate
+                    id: reservationId
                 };
 
                 try {
@@ -151,16 +148,18 @@ export class ReservationModal {
                     });
 
                     if (!resposta.ok) {
-                        throw new Error("A rota de exclusão ainda não está configurada no servidor.");
+                        const msgErro = await resposta.text();
+                        this.#showError(msgErro || "Erro ao excluir reserva.");
+                        return;
                     }
 
                     this.#saveSuccess();
 
                 } catch (error) {
                     console.error("Erro ao excluir reserva:", error);
-                    alert("Pedido de exclusão enviado. (Aguardando backend ser implementado).");
-                    this.#saveSuccess();
+                    this.#showError("Não foi possível conectar ao servidor.");
                 }
+
             });
         }
     }
@@ -191,6 +190,8 @@ export class ReservationModal {
         this.#modal.removeAttribute('data-orig-hrin');
         this.#modal.removeAttribute('data-orig-hrfim');
         this.#modal.removeAttribute('data-orig-obj');
+
+        delete this.#modal.dataset.reservationId;
     }
 
 
@@ -253,6 +254,7 @@ export class ReservationModal {
         }
 
         const payload = {
+            id: isEditMode ? String(this.#modal.dataset.reservationId) : null,
             nome: formData.nome,
             turma: formData.turma,
             data: selectedDate,
@@ -271,7 +273,9 @@ export class ReservationModal {
             });
 
             if (!resposta.ok) {
-                throw new Error("Erro no servidor ao salvar reserva.");
+                const msgErro = await resposta.text();
+                this.#showError(msgErro || "Erro no servidor ao salvar reserva.");
+                return;
             }
 
             this.#saveSuccess();

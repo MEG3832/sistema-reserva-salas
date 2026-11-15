@@ -1,4 +1,5 @@
 #include "services/FEconnection.hpp"
+#include <cppconn/exception.h>
 #include <filesystem>
 #include <vector>
 
@@ -54,6 +55,9 @@ FEconnection::FEconnection(ConjuntoReservas& r) : reservas(r) {}
         res.end();
     });
 
+    // Adicionei os dois blocos abaixo porque o js e o css não estavam sendo encontrados
+
+
     CROW_ROUTE(app, "/css/<string>")([this](string filename){
         string filepath = "static/css/" + filename;
         if(filesystem::exists(filepath)) {
@@ -65,7 +69,7 @@ FEconnection::FEconnection(ConjuntoReservas& r) : reservas(r) {}
         return response(404);
     });
 
-    // Adicionei os dois blocos abaixo porque o js e o css não estavam sendo encontrados
+
     CROW_ROUTE(app, "/js/<string>")([this](string filename){
         string filepath = "static/js/" + filename;
         if(filesystem::exists(filepath)) {
@@ -80,6 +84,8 @@ FEconnection::FEconnection(ConjuntoReservas& r) : reservas(r) {}
     CROW_ROUTE(app,"/").methods(HTTPMethod::POST)([this](const request & r){
         rvalue json = load(r.body);
         if(!json) return response(400, "JSON invalido");
+
+        string id = (json.has("id") && json["id"].t() == crow::json::type::String) ? string(json["id"].s()) : "";
         string nome = json["nome"].s();
         string turma = json["turma"].s();
         string data = json["data"].s();
@@ -87,9 +93,30 @@ FEconnection::FEconnection(ConjuntoReservas& r) : reservas(r) {}
         string hrFim = json["hrFim"].s();
         string objetivo = json["obj"].s();
 
-        Reserva res(nome,turma,data,hrInicio,hrFim,objetivo);
-        reservas.add(res);
-        return response(200);
+        Reserva res(id,nome,turma,data,hrInicio,hrFim,objetivo);
+        try {
+            if(id.empty())
+            {   if(!reservas.add(res)) return response(409, "Ja existe uma reserva nesse horario.");}
+            else
+                if(!reservas.atualizar(res)){ return response(409, "Conflito de horario ou reserva nao encontrada.");}
+            return response(200);
+        } catch (const sql::SQLException& e) {
+            return response(500, e.what());
+        }
+    });
+
+    CROW_ROUTE(app, "/delete").methods(HTTPMethod::POST)([this](const request& r) {
+        rvalue json = load(r.body);
+        if (!json || !json.has("id")) return response(400, "ID nao informado");
+
+        string id = json["id"].s();
+
+        try {
+            if (reservas.remover(id)) return response(200);
+            return response(404, "Reserva nao encontrada");
+        } catch (const sql::SQLException& e) {
+            return response(500, e.what());
+        }
     });
 
     // Adicionei essa rota para a página de Turmas

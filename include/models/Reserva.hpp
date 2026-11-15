@@ -8,6 +8,7 @@ using namespace json;
 
 class Reserva {
     private:
+    string id;
     string nome;
     string turma;
     string data;
@@ -17,12 +18,12 @@ class Reserva {
 
     public:
     Reserva():
-    nome(""),turma(""),data(""),hrInicio(""),hrFim(""),objetivo(""){}
+    id(""),nome(""),turma(""),data(""),hrInicio(""),hrFim(""),objetivo(""){}
 
-    Reserva(const string &n,const string &t,const string &d, const string &hi,const string &hf,const string &o){
-        nome=n; turma=t; data=d; hrInicio=hi; hrFim=hf;objetivo=o;
+    Reserva(const string &i,const string &n,const string &t,const string &d, const string &hi,const string &hf,const string &o){
+        id=i;nome=n; turma=t; data=d; hrInicio=hi; hrFim=hf;objetivo=o;
     }
-    
+    string getId() const { return id; }
     string getNome() const { return nome;}
     string getTurma() const { return turma;}
     string getData() const {return data;}
@@ -32,6 +33,7 @@ class Reserva {
 
     wvalue toJSON() const {
         wvalue json;
+        json["id"] = id;
         json["nome"] = nome;
         json["turma"] = turma;
         json["data"] = data;
