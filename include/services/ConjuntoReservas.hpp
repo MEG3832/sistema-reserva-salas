@@ -1,19 +1,23 @@
 #pragma once
 
 #include "models/Reserva.hpp"
+#include "services/DBManager.hpp"
 #include <vector>
+#include <string>
 
 using namespace std;
 
-class ConjuntoReservas{
-    private:
-        vector<Reserva> Reservas;
-    public:
-        ConjuntoReservas();
+class ConjuntoReservas {
+private:
+    DBManager& db;
 
-        void add(const Reserva &r);
-        vector<Reserva> listar() const;
+public:
+    ConjuntoReservas(DBManager& dbManager);
 
+    bool add(const Reserva &r);
+    vector<Reserva> listar() const;
+    bool atualizar(const Reserva &r);
+    bool remover(const string &id);
 };
 
 

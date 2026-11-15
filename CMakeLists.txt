@@ -11,9 +11,10 @@ set(SOURCES
     main.cpp
     src/services/ConjuntoReservas.cpp
     src/services/FEconnection.cpp
+    src/services/DBManager.cpp
 )
 
 add_executable(servidor ${SOURCES})
 
 find_package(Threads REQUIRED)
-target_link_libraries(servidor PRIVATE Threads::Threads)
+target_link_libraries(servidor PRIVATE Threads::Threads mysqlcppconn)
