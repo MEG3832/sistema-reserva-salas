@@ -1,35 +1,83 @@
-  Como fazer o repo rodar:
-  
+## Como fazer o repo rodar:
+
+### 1. Dependências e biblioteca Crow
+
+```bash
 sudo apt update
 sudo apt install g++ cmake make libasio-dev
+```
 
-clonar o repo dos caras:
+**Clonar o repo dos caras:**
+```bash
 git clone https://github.com/CrowCpp/Crow
+```
 
-testar e compilar:
+**Testar e compilar:**
+```bash
 cd Crow
 cmake -B build -DCROW_BUILD_TESTS=OFF -DCROW_BUILD_EXAMPLES=OFF
+```
 
-instalar os cabecalhos:
+**Instalar os cabeçalhos:**
+```bash
 sudo cmake --install build
+```
 
-voltar e remover a pasta do crow pq n precisa mais e é pesada pkrl
+**Voltar e remover a pasta do crow pq n precisa mais e é pesada pkrl:**
+```bash
 cd .. && rm -rf Crow
+```
 
-dai só dar um git clone no nosso repositorio e cd sistema-reserva-sala
+Daí só dar um `git clone` no nosso repositório e `cd sistema-reserva-sala`
 
-ah, e pra compilar é assim:
+---
 
-1 ÚNICA VEZ:
-<br>
-mkdir -p build
-<br>
-QUANDO MEXER EM ALGUM ARQUIVO:
-<br>
-cd build
-<br>
-QUANDO MEXER EM ALGUM ARQUIVO DO CMAKE: cmake ..
-<br>
-make
-<br>
-./build/servidor  (lembre de estar na raiz do projeto..)
+### 2. PARA O BANCO DE DADOS:
+
+Instala o mysql e o driver de C++:
+```bash
+sudo apt update
+sudo apt install -y mysql-server libmysqlcppconn-dev
+```
+
+**CRIAR A TABELA:**
+```bash
+mysql -u root -p -e "
+CREATE DATABASE IF NOT EXISTS reserva_salas;
+USE reserva_salas;
+CREATE TABLE IF NOT EXISTS reserva (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    nome VARCHAR(100) NOT NULL,
+    turma VARCHAR(20) NOT NULL,
+    data VARCHAR(15) NOT NULL,
+    hora_ini VARCHAR(10) NOT NULL,
+    hora_fim VARCHAR(10) NOT NULL,
+    objetivo TEXT
+);"
+```
+
+---
+
+### 3. Ah, e pra compilar é assim:
+
+* **1 ÚNICA VEZ:**
+  ```bash
+  mkdir -p build
+  ```
+
+* **QUANDO MEXER EM ALGUM ARQUIVO:**
+  ```bash
+  cd build
+  ```
+
+* **QUANDO MEXER EM ALGUM ARQUIVO DO CMAKE:**
+  ```bash
+  cmake ..
+  ```
+
+* **COMPILAR E RODAR:**
+  ```bash
+  make
+  ./build/servidor
+  ```
+  > **(lembre de estar na raiz do projeto..)**
