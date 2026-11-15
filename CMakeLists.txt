@@ -12,6 +12,7 @@ set(SOURCES
     src/services/ConjuntoReservas.cpp
     src/services/FEconnection.cpp
     src/services/DBManager.cpp
+    src/services/AuthManager.cpp
 )
 
 add_executable(servidor ${SOURCES})

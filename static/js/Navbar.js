@@ -1,14 +1,41 @@
 export class Navbar {
     constructor() {
-        this.#render();
+        this.#init();
     }
 
-    #render() {
+    async #init() {
+        let isAdmin = false;
+        try {
+            const resp = await fetch('/api/me');
+            if (resp.ok) {
+                const user = await resp.json();
+                isAdmin = user.tipo === 'admin';
+            }
+        } catch (e) {
+            console.warn("Não foi possível verificar permissões do usuário.", e);
+        }
+
+        this.#render(isAdmin);
+    }
+
+    #render(isAdmin) {
         const navContainer = document.getElementById('navbar-container');
         if (!navContainer) return;
 
-        // Descobre em qual página o utilizador está para marcar o link como 'active'
         const currentPath = window.location.pathname;
+
+        const adminLinks = isAdmin ? `
+            <li>
+                <a href="/turmas" class="${currentPath.includes('turmas') ? 'active' : ''}">
+                    Turmas
+                </a>
+            </li>
+            <li>
+                <a href="/usuarios" class="${currentPath.includes('usuarios') ? 'active' : ''}">
+                    Usuários
+                </a>
+            </li>
+        ` : '';
 
         navContainer.innerHTML = `
             <nav class="navbar">
@@ -21,16 +48,7 @@ export class Navbar {
                             Calendário
                         </a>
                     </li>
-                    <li>
-                        <a href="/turmas" class="${currentPath.includes('turmas') ? 'active' : ''}">
-                            Turmas
-                        </a>
-                    </li>
-                    <li>
-                        <a href="/usuarios" class="${currentPath.includes('usuarios') ? 'active' : ''}">
-                            Usuários
-                        </a>
-                    </li>
+                    ${adminLinks}
                     <li>
                         <a href="/login" id="logout-btn">
                             <i class="fa-solid fa-right-from-bracket"></i> Log Out
@@ -40,7 +58,6 @@ export class Navbar {
             </nav>
         `;
 
-        // Lógica do botão de Log Out para limpar a sessão
         const logoutBtn = document.getElementById('logout-btn');
         if (logoutBtn) {
             logoutBtn.addEventListener('click', () => {
