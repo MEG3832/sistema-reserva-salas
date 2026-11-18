@@ -55,6 +55,10 @@ CREATE TABLE IF NOT EXISTS reserva (
     objetivo TEXT
 );"
 ```
+```
+mysql -u root -p reserva_salas -e "ALTER TABLE reserva RENAME COLUMN usuario_id TO user_id;"
+
+```
 
 ---
 
