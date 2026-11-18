@@ -22,15 +22,20 @@ bool ConjuntoReservas::add(const Reserva& r) {
     }
 
     unique_ptr<sql::PreparedStatement> insertStmt(con->prepareStatement(
-        "INSERT INTO reserva (nome, turma, data, hora_ini, hora_fim, objetivo) "
-        "VALUES (?, ?, ?, ?, ?, ?)"
+        "INSERT INTO reserva (nome,user_id, turma, data, hora_ini, hora_fim, objetivo) "
+        "VALUES (?, ?, ?, ?, ?, ?,?)"
     ));
+
+
     insertStmt->setString(1, r.getNome());
-    insertStmt->setString(2, r.getTurma());
-    insertStmt->setString(3, r.getData());
-    insertStmt->setString(4, r.gethrInicio());
-    insertStmt->setString(5, r.gethrFim());
-    insertStmt->setString(6, r.getobjetivo());
+
+    r.getUserId().empty() ? insertStmt->setNull(2, sql::DataType::INTEGER) : insertStmt->setInt(2, stoi(r.getUserId()));
+   
+    insertStmt->setString(3, r.getTurma());
+    insertStmt->setString(4, r.getData());
+    insertStmt->setString(5, r.gethrInicio());
+    insertStmt->setString(6, r.gethrFim());
+    insertStmt->setString(7, r.getobjetivo());
 
     insertStmt->executeUpdate();
     return true;
@@ -41,14 +46,17 @@ vector<Reserva> ConjuntoReservas::listar() const {
     auto con = db.getConnection();
 
     unique_ptr<sql::PreparedStatement> stmt(con->prepareStatement(
-        "SELECT id, nome, turma, data, hora_ini, hora_fim, objetivo "
+        "SELECT id, user_id , nome, turma, data, hora_ini, hora_fim, objetivo "
         "FROM reserva ORDER BY data, hora_ini"
     ));
     unique_ptr<sql::ResultSet> res(stmt->executeQuery());
 
     while (res->next()) {
+        string uid = res->isNull("user_id") ? "" : res->getString("user_id");
+
         lista.emplace_back(
             res->getString("id"),
+            uid,
             res->getString("nome"),
             res->getString("turma"),
             res->getString("data"),
@@ -103,4 +111,16 @@ bool ConjuntoReservas::remover(const string& id) {
     stmt->setString(1, id);
 
     return stmt->executeUpdate() > 0;
+}
+
+string ConjuntoReservas::obterUsuarioIdReserva(const string& id) {
+    auto con = db.getConnection();
+    unique_ptr<sql::PreparedStatement> stmt(con->prepareStatement(
+        "SELECT user_id FROM reserva WHERE id = ?"
+    ));
+    stmt->setString(1, id);
+
+    unique_ptr<sql::ResultSet> res(stmt->executeQuery());
+    if (res->next() && !res->isNull("user_id")) return res->getString("user_id");
+    return "";
 }

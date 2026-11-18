@@ -111,7 +111,8 @@ FEconnection::FEconnection(ConjuntoReservas& r, AuthManager& a) : reservas(r), a
 
     // POST / e POST /delete exigem estar logado
     CROW_ROUTE(app, "/").methods(HTTPMethod::POST)([this](const request& r){
-        if (!auth.obterSessao(r)) return response(401, "Nao autenticado");
+        auto sessao = auth.obterSessao(r);
+        if (!sessao) return response(401, "Nao autenticado");
 
         rvalue json = load(r.body);
         if(!json) return response(400, "JSON invalido");
@@ -126,17 +127,19 @@ FEconnection::FEconnection(ConjuntoReservas& r, AuthManager& a) : reservas(r), a
         string hrFim = json["hrFim"].s();
         string objetivo = json["obj"].s();
 
-        Reserva res(id, nome, turma, data, hrInicio, hrFim, objetivo);
-
         try {
             if (id.empty()) {
-                if (!reservas.add(res)) {
+                Reserva res("", sessao->id,nome, turma, data, hrInicio, hrFim, objetivo);
+                if (!reservas.add(res))
                     return response(409, "Ja existe uma reserva nesse horario.");
-                }
             } else {
-                if (!reservas.atualizar(res)) {
+                string donoId = reservas.obterUsuarioIdReserva(id);
+                if (sessao->tipo != "admin" && donoId != sessao->id)
+                    return response(403, "Voce nao tem permissao para alterar esta reserva.");
+
+                Reserva res(id, donoId,nome, turma, data, hrInicio, hrFim, objetivo);
+                if (!reservas.atualizar(res))
                     return response(409, "Conflito de horario ou reserva nao encontrada.");
-                }
             }
             return response(200);
         } catch (const sql::SQLException& e) {
@@ -145,7 +148,8 @@ FEconnection::FEconnection(ConjuntoReservas& r, AuthManager& a) : reservas(r), a
     });
 
     CROW_ROUTE(app, "/delete").methods(HTTPMethod::POST)([this](const request& r) {
-        if (!auth.obterSessao(r)) return response(401, "Nao autenticado");
+        auto sessao = auth.obterSessao(r);
+        if (!sessao) return response(401, "Nao autenticado");
 
         rvalue json = load(r.body);
         if (!json || !json.has("id")) return response(400, "ID nao informado");
@@ -153,13 +157,16 @@ FEconnection::FEconnection(ConjuntoReservas& r, AuthManager& a) : reservas(r), a
         string id = json["id"].s();
 
         try {
+            string donoId = reservas.obterUsuarioIdReserva(id);
+            if (sessao->tipo != "admin" && donoId != sessao->id)
+                return response(403, "Voce nao tem permissao para excluir esta reserva.");
+
             if (reservas.remover(id)) return response(200);
             return response(404, "Reserva nao encontrada");
         } catch (const sql::SQLException& e) {
             return response(500, e.what());
         }
     });
-
     // GET /turmas exige login + perfil admin
     CROW_ROUTE(app, "/turmas")([this](const request& req){
         auto sessao = auth.obterSessao(req);
@@ -178,9 +185,9 @@ FEconnection::FEconnection(ConjuntoReservas& r, AuthManager& a) : reservas(r), a
         res.code = 200;
         res.set_header("Content-Type", "text/html; charset=utf-8");
 
-        std::ifstream file("static/turmas.html");
+        ifstream file("static/turmas.html");
         if (file) {
-            std::string str((std::istreambuf_iterator<char>(file)), std::istreambuf_iterator<char>());
+            string str((istreambuf_iterator<char>(file)), istreambuf_iterator<char>());
             res.body = str;
         } else {
             res.code = 404;
@@ -207,9 +214,9 @@ FEconnection::FEconnection(ConjuntoReservas& r, AuthManager& a) : reservas(r), a
         res.code = 200;
         res.set_header("Content-Type", "text/html; charset=utf-8");
 
-        std::ifstream file("static/usuarios.html");
+        ifstream file("static/usuarios.html");
         if (file) {
-            std::string str((std::istreambuf_iterator<char>(file)), std::istreambuf_iterator<char>());
+            string str((istreambuf_iterator<char>(file)), istreambuf_iterator<char>());
             res.body = str;
         } else {
             res.code = 404;

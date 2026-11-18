@@ -178,11 +178,20 @@ export class ReservationModal {
         if (!this.#modal) return;
 
         const modalTitle = this.#modal.querySelector('.reserve-title');
+        const modalActions = this.#modal.querySelector('.modal-actions');
 
         if (modalTitle) modalTitle.textContent = "Faça sua reserva";
-        if (this.#saveButton) this.#saveButton.textContent = "Salvar";
+        if (modalActions) modalActions.style.display = "";
+        if (this.#saveButton) {
+            this.#saveButton.textContent = "Salvar";
+            this.#saveButton.style.display = "block";
+        }
         
         if (this.#deleteButton) this.#deleteButton.style.display = "none";
+
+        [this.#nameInput, this.#classInput, this.#startTimeInput, this.#endTimeInput, this.#purposeInput].forEach(input => {
+            if (input) input.disabled = false;
+        });
 
         this.#modal.removeAttribute('data-is-edit');
         this.#modal.removeAttribute('data-orig-nome');
