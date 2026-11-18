@@ -18,6 +18,7 @@ public:
     vector<Reserva> listar() const;
     bool atualizar(const Reserva &r);
     bool remover(const string &id);
+    string obterUsuarioIdReserva(const string& id);
 };
 
 

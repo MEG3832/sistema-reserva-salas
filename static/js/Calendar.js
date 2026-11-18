@@ -3,6 +3,7 @@ export class Calendar {
     // ==================== ATRIBUTOS PRIVADOS ====================
 
     #events;
+    #currentUser;
     #currentDate;
     #selectedDate;
     #monthNames;
@@ -23,11 +24,13 @@ export class Calendar {
     // ==================== MÉTODOS PÚBLICOS ====================
 
     constructor() {
+        this.#currentUser = null;
         this.#initElements();
         this.#initStates();
         this.#initListeners();
 
         this.#renderCalendar();
+        this.#carregarUsuarioAtual();
         this.#carregarReservas();
     }
 
@@ -212,6 +215,17 @@ export class Calendar {
                 "Erro ao buscar reservas no servidor.",
                 error
             );
+        }
+    }
+
+    async #carregarUsuarioAtual() {
+        try {
+            const resp = await fetch('/api/me');
+            if (resp.ok) {
+                this.#currentUser = await resp.json();
+            }
+        } catch (e) {
+            console.warn("Erro ao carregar usuário atual.", e);
         }
     }
 
@@ -439,6 +453,7 @@ export class Calendar {
         const modal = document.getElementById('reserve-modal');
         
         const modalTitle = modal.querySelector('.reserve-title');
+        const modalActions = modal.querySelector('.modal-actions');
         const salvarBtn = document.getElementById('salvar-btn');
         const excluirBtn = document.getElementById('excluir-btn');
         
@@ -454,9 +469,29 @@ export class Calendar {
         if (hrFimInput) hrFimInput.value = reserva.hrFim || '';
         if (objetivoInput) objetivoInput.value = reserva.obj || reserva.objetivo || '';
 
-        if (modalTitle) modalTitle.textContent = "Editar Reserva";
-        if (salvarBtn) salvarBtn.textContent = "Atualizar";
-        if (excluirBtn) excluirBtn.style.display = "block"; 
+        const isAdmin = this.#currentUser?.tipo === 'admin';
+        const isOwner = this.#currentUser && reserva.userId &&
+                        String(reserva.userId) === String(this.#currentUser.id);
+        const podeModificar = isAdmin || isOwner;
+
+        [nomeInput, turmaInput, hrInInput, hrFimInput, objetivoInput].forEach(input => {
+            if (input) input.disabled = !podeModificar;
+        });
+
+        if (podeModificar) {
+            if (modalTitle) modalTitle.textContent = "Editar Reserva";
+            if (modalActions) modalActions.style.display = "";
+            if (salvarBtn) {
+                salvarBtn.textContent = "Atualizar";
+                salvarBtn.style.display = "block";
+            }
+            if (excluirBtn) excluirBtn.style.display = "block";
+        } else {
+            if (modalTitle) modalTitle.textContent = "Detalhes da Reserva";
+            if (modalActions) modalActions.style.display = "none";
+            if (salvarBtn) salvarBtn.style.display = "none";
+            if (excluirBtn) excluirBtn.style.display = "none";
+        }
 
         modal.dataset.reservationId = reserva.id || '';
         modal.setAttribute('data-is-edit', 'true');
@@ -467,6 +502,7 @@ export class Calendar {
         modal.setAttribute('data-orig-obj', reserva.obj || reserva.objetivo || '');
 
         modal.showModal();
+
     }
 
 
