@@ -1,66 +1,53 @@
-create DATABASE if not EXISTS Reserva_Salas;
-use reserva_salas;
+CREATE DATABASE IF NOT EXISTS reserva_salas;
+USE reserva_salas;
 
-create table usuario
-    (
-        ID              varchar(5),
-        nome            varchar(60)not null, 
-        email           varchar(60),
-        senha           varchar(15), 
-        perfil          varchar(10),     -- prof/adm
-        primary key     (ID)
-    );
+DROP TABLE IF EXISTS reserva;
+DROP TABLE IF EXISTS turma;
+DROP TABLE IF EXISTS sala;
+DROP TABLE IF EXISTS professor;
+DROP TABLE IF EXISTS usuario;
 
-create table professor                 -- um professor possui varias turmas
-    (
-        ID              varchar(5),    -- calcular melhor os tamanhos depois
-        nome            varchar(60)not null,
-        email           varchar(60),
-        turno           varchar(10),    -- man/tar/int
-        primary key     (ID)
-    );
+CREATE TABLE usuario (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    nome VARCHAR(100) NOT NULL,
+    email VARCHAR(120) NOT NULL UNIQUE,
+    senha VARCHAR(255) NOT NULL,
+    tipo ENUM('admin', 'comum') NOT NULL DEFAULT 'comum'
+);
 
-create table turma
-    (
-        ID              varchar(5),
-        turno           varchar(10),
-        serie           varchar(1),
-        ID_prof         varchar(20),
-        tamanho         numeric(3),
-        primary key     (ID),
-        foreign key     (ID_prof) references professor (ID)
-            on delete set null
-    );
+CREATE TABLE professor (
+    ID VARCHAR(5) PRIMARY KEY,
+    nome VARCHAR(60) NOT NULL,
+    email VARCHAR(60),
+    turno VARCHAR(10)
+);
 
-create table sala
-    (
-        ID              varchar(5),
-        capacidade      varchar(3),
-        primary key     (ID)
-    );
+CREATE TABLE sala (
+    ID VARCHAR(5) PRIMARY KEY,
+    nome VARCHAR(60) NOT NULL,
+    capacidade INT NOT NULL
+);
 
-create table reserva
-    (
-        ID              varchar(5),
-        ID_prof         varchar(5),
-        ID_turma        varchar(5),    -- id de turma ao inves de turma
-        ID_sala         varchar(5),    -- ID sala ao inves de sala 
-        objetivo        varchar(20),
-        status          varchar(5),    -- res/liv  ou aprovado?
-        data            numeric(8),     -- xx/xx/xxxx
-        hora_ini        numeric(4),     -- xx:xx
-        hora_fim        numeric(4),
-        primary key     (ID),
-        foreign key     (ID_prof)   references professor    (ID)
-            on delete set null,
-        foreign key     (ID_turma)  references turma        (ID)
-            on delete set null,
-        foreign key     (ID_sala)   references sala         (ID)
-            on delete set null
-    );
+CREATE TABLE turma (
+    ID VARCHAR(20) PRIMARY KEY,
+    nome VARCHAR(60) NOT NULL,
+    turno VARCHAR(10),
+    serie VARCHAR(10),
+    ID_prof VARCHAR(5),
+    ID_sala VARCHAR(5),
+    tamanho INT,
+    FOREIGN KEY (ID_prof) REFERENCES professor(ID) ON DELETE SET NULL,
+    FOREIGN KEY (ID_sala) REFERENCES sala(ID) ON DELETE SET NULL
+);
 
--- Professores: ID, nome, turma, email, turno 
--- Reservas: ID, ID_professor, data, hora_ini, hora_fim, turma, sala, objetivo, status
--- Usuários: ID, nome, email, senha, perfil
--- Salas:  ID, capacidade, equipamentos
--- Turmas: ID, tamanho, turno, serie, ID_professor
+CREATE TABLE reserva (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    user_id INT NULL,
+    nome VARCHAR(100) NOT NULL,
+    turma VARCHAR(20) NOT NULL,
+    data VARCHAR(15) NOT NULL,
+    hora_ini VARCHAR(10) NOT NULL,
+    hora_fim VARCHAR(10) NOT NULL,
+    objetivo TEXT,
+    FOREIGN KEY (user_id) REFERENCES usuario(id) ON DELETE SET NULL
+);
