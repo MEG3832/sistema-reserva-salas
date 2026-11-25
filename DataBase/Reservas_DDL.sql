@@ -1,13 +1,13 @@
-CREATE DATABASE IF NOT EXISTS reserva_salas;
-USE reserva_salas;
+create DATABASE if not EXISTS reserva_salas;
+use reserva_salas;
 
 DROP TABLE IF EXISTS reserva;
-DROP TABLE IF EXISTS turma;
 DROP TABLE IF EXISTS sala;
+DROP TABLE IF EXISTS turma;
 DROP TABLE IF EXISTS professor;
 DROP TABLE IF EXISTS usuario;
 
-CREATE TABLE usuario (
+CREATE TABLE IF NOT EXISTS usuario (
     id INT AUTO_INCREMENT PRIMARY KEY,
     nome VARCHAR(100) NOT NULL,
     email VARCHAR(120) NOT NULL UNIQUE,
@@ -15,32 +15,33 @@ CREATE TABLE usuario (
     tipo ENUM('admin', 'comum') NOT NULL DEFAULT 'comum'
 );
 
-CREATE TABLE professor (
-    ID VARCHAR(5) PRIMARY KEY,
-    nome VARCHAR(60) NOT NULL,
-    email VARCHAR(60),
-    turno VARCHAR(10)
-);
 
-CREATE TABLE sala (
-    ID VARCHAR(5) PRIMARY KEY,
-    nome VARCHAR(60) NOT NULL,
-    capacidade INT NOT NULL
-);
+create table if not exists professor                 -- um professor possui varias turmas
+    (
+        ID              varchar(5),    -- calcular melhor os tamanhos depois
+        nome            varchar(60)not null,
+        email           varchar(60),
+        turno           varchar(10),    -- man/tar/int
+        primary key     (ID)
+    );
 
-CREATE TABLE turma (
-    ID VARCHAR(20) PRIMARY KEY,
-    nome VARCHAR(60) NOT NULL,
-    turno VARCHAR(10),
-    serie VARCHAR(10),
-    ID_prof VARCHAR(5),
-    ID_sala VARCHAR(5),
-    tamanho INT,
-    FOREIGN KEY (ID_prof) REFERENCES professor(ID) ON DELETE SET NULL,
-    FOREIGN KEY (ID_sala) REFERENCES sala(ID) ON DELETE SET NULL
-);
+create table if not exists turma
+    (
+        ID              varchar(5),
+	nome		varchar(10),
+        turno           varchar(10),
+        sala		varchar(10),
+        primary key     (ID)
+    );
 
-CREATE TABLE reserva (
+create table if not exists sala
+    (
+        ID              varchar(5),
+        capacidade      varchar(3),
+        primary key     (ID)
+    );
+
+CREATE TABLE IF NOT EXISTS reserva (
     id INT AUTO_INCREMENT PRIMARY KEY,
     user_id INT NULL,
     nome VARCHAR(100) NOT NULL,
@@ -48,6 +49,9 @@ CREATE TABLE reserva (
     data VARCHAR(15) NOT NULL,
     hora_ini VARCHAR(10) NOT NULL,
     hora_fim VARCHAR(10) NOT NULL,
-    objetivo TEXT,
-    FOREIGN KEY (user_id) REFERENCES usuario(id) ON DELETE SET NULL
+    objetivo TEXT
 );
+
+INSERT IGNORE INTO usuario (nome, email, senha, tipo) VALUES
+('Administrador', 'admin@escola.com', 'admin123', 'admin'),
+('Professor Teste', 'prof@escola.com', '123456', 'comum');

@@ -4,6 +4,9 @@
 #include "services/FEconnection.hpp"
 #include "services/DBManager.hpp"
 #include "services/AuthManager.hpp"
+#include "services/ConjuntoTurmas.hpp"
+#include "services/ConjuntoSalas.hpp"
+#include "services/ConjuntoUsuarios.hpp"
 
 
 using namespace std;
@@ -22,9 +25,12 @@ int main(){
     }
     SimpleApp app;  
     ConjuntoReservas r(db);
+    ConjuntoTurmas turmas(db);
+    ConjuntoSalas salas(db);
+    ConjuntoUsuarios usuarios(db);
     AuthManager auth(db);
 
-    FEconnection conexao(r,auth);
+    FEconnection conexao(r, turmas, salas, usuarios, auth);
     conexao.fazcoisas(app);
 
     app.port(18080).multithreaded().run();

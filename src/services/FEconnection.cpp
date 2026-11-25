@@ -7,7 +7,13 @@ using namespace crow;
 using namespace std;
 
 
-FEconnection::FEconnection(ConjuntoReservas& r, AuthManager& a) : reservas(r), auth(a) {}
+FEconnection::FEconnection(
+    ConjuntoReservas& r,
+    ConjuntoTurmas& t,
+    ConjuntoSalas& s,
+    ConjuntoUsuarios& u,
+    AuthManager& a
+) : reservas(r), turmas(t), salas(s), usuarios(u), auth(a) {}
 
     void FEconnection::fazcoisas(SimpleApp &app){
 
@@ -232,6 +238,202 @@ FEconnection::FEconnection(ConjuntoReservas& r, AuthManager& a) : reservas(r), a
         vector<Reserva> v = reservas.listar();
         for(int i = 0; i < (int)v.size(); i++) lista[i] = v[i].toJSON();
         return response(200, lista);
+    });
+
+    CROW_ROUTE(app, "/api/turmas")([this](const request& req){
+        auto sessao = auth.obterSessao(req);
+        if (!sessao) return response(401);
+        if (sessao->tipo != "admin") return response(403);
+
+        wvalue lista;
+        vector<Turma> v = turmas.listar();
+        for (int i = 0; i < (int)v.size(); i++) lista[i] = v[i].toJSON();
+        return response(200, lista);
+    });
+
+    CROW_ROUTE(app, "/api/turmas").methods(HTTPMethod::POST)([this](const request& req){
+        auto sessao = auth.obterSessao(req);
+        if (!sessao) return response(401);
+        if (sessao->tipo != "admin") return response(403);
+
+        rvalue json = load(req.body);
+        if (!json) return response(400, "JSON invalido");
+        if (!json.has("turma") || !json.has("turno"))
+            return response(400, "Nome e turno sao obrigatorios");
+
+        string id = (json.has("id") && json["id"].t() == crow::json::type::String)
+                        ? string(json["id"].s()) : "";
+        string nome = json["turma"].s();
+        string turno = json["turno"].s();
+        string salaInformada = (json.has("sala") && json["sala"].t() == crow::json::type::String)
+                        ? string(json["sala"].s()) : "";
+
+        if (nome.empty() || turno.empty())
+            return response(400, "Nome e turno sao obrigatorios");
+        if (salaInformada.empty())
+            return response(400, "Sala obrigatoria");
+
+        try {
+            string idSala = turmas.resolverIdSala(salaInformada);
+            if (idSala.empty())
+                return response(404, "Sala nao encontrada");
+
+            Turma turma(id, nome, turno, idSala);
+            bool ok = id.empty() ? turmas.adicionar(turma) : turmas.atualizar(turma);
+            if (!ok) return response(id.empty() ? 500 : 404, "Nao foi possivel salvar a turma");
+            return response(200);
+        } catch (const sql::SQLException& e) {
+            return response(409, e.what());
+        }
+    });
+
+    CROW_ROUTE(app, "/api/turmas-delete").methods(HTTPMethod::POST)([this](const request& req){
+        auto sessao = auth.obterSessao(req);
+        if (!sessao) return response(401);
+        if (sessao->tipo != "admin") return response(403);
+
+        rvalue json = load(req.body);
+        if (!json || !json.has("id")) return response(400, "ID nao informado");
+
+        try {
+            string id = json["id"].s();
+            if (!turmas.existe(id)) return response(404, "Turma nao encontrada");
+            if (turmas.estaEmUso(id))
+                return response(409, "Nao e possivel excluir: turma usada em reservas");
+            if (turmas.remover(id)) return response(200);
+            return response(500, "Nao foi possivel excluir a turma");
+        } catch (const sql::SQLException& e) {
+            return response(409, e.what());
+        }
+    });
+
+    CROW_ROUTE(app, "/api/salas")([this](const request& req){
+        auto sessao = auth.obterSessao(req);
+        if (!sessao) return response(401);
+        if (sessao->tipo != "admin") return response(403);
+
+        wvalue lista;
+        vector<Sala> v = salas.listar();
+        for (int i = 0; i < (int)v.size(); i++) lista[i] = v[i].toJSON();
+        return response(200, lista);
+    });
+
+    CROW_ROUTE(app, "/api/salas").methods(HTTPMethod::POST)([this](const request& req){
+        auto sessao = auth.obterSessao(req);
+        if (!sessao) return response(401);
+        if (sessao->tipo != "admin") return response(403);
+
+        rvalue json = load(req.body);
+        if (!json) return response(400, "JSON invalido");
+        if (!json.has("id") || !json.has("nome") || !json.has("capacidade"))
+            return response(400, "ID, nome e capacidade sao obrigatorios");
+
+        string id = json["id"].s();
+        string nome = json["nome"].s();
+        int capacidade = json["capacidade"].i();
+        if (id.empty() || nome.empty() || capacidade <= 0)
+            return response(400, "Dados invalidos");
+
+        bool editando = json.has("editar") && json["editar"].t() == crow::json::type::True;
+        try {
+            Sala sala(id, nome, capacidade);
+            bool ok = editando ? salas.atualizar(sala) : salas.adicionar(sala);
+            if (!ok) return response(editando ? 404 : 409, "Nao foi possivel salvar a sala");
+            return response(200);
+        } catch (const sql::SQLException& e) {
+            return response(409, e.what());
+        }
+    });
+
+    CROW_ROUTE(app, "/api/salas-delete").methods(HTTPMethod::POST)([this](const request& req){
+        auto sessao = auth.obterSessao(req);
+        if (!sessao) return response(401);
+        if (sessao->tipo != "admin") return response(403);
+
+        rvalue json = load(req.body);
+        if (!json || !json.has("id")) return response(400, "ID nao informado");
+
+        try {
+            string id = json["id"].s();
+            if (!salas.existe(id)) return response(404, "Sala nao encontrada");
+            if (salas.estaEmUso(id))
+                return response(409, "Nao e possivel excluir: sala usada em turmas ou reservas");
+            if (salas.remover(id)) return response(200);
+            return response(500, "Nao foi possivel excluir a sala");
+        } catch (const sql::SQLException& e) {
+            return response(409, e.what());
+        }
+    });
+
+    CROW_ROUTE(app, "/api/usuarios")([this](const request& req){
+        auto sessao = auth.obterSessao(req);
+        if (!sessao) return response(401);
+        if (sessao->tipo != "admin") return response(403);
+
+        try {
+            wvalue lista;
+            vector<Usuario> v = usuarios.listar();
+            for (int i = 0; i < (int)v.size(); i++)
+                lista[i] = v[i].toJSON();
+            return response(200, lista);
+        } catch (const sql::SQLException& e) {
+            return response(500, e.what());
+        }
+    });
+
+    CROW_ROUTE(app, "/api/usuarios").methods(HTTPMethod::POST)([this](const request& req){
+        auto sessao = auth.obterSessao(req);
+        if (!sessao) return response(401);
+        if (sessao->tipo != "admin") return response(403);
+
+        rvalue json = load(req.body);
+        if (!json) return response(400, "JSON invalido");
+        if (!json.has("nome") || !json.has("email") || !json.has("password"))
+            return response(400, "Nome, email e senha sao obrigatorios");
+
+        string nome = json["nome"].s();
+        string email = json["email"].s();
+        string senha = json["password"].s();
+        string id = (json.has("id") && json["id"].t() == crow::json::type::String)
+                        ? string(json["id"].s()) : "";
+
+        if (nome.empty() || email.empty())
+            return response(400, "Nome e email sao obrigatorios");
+        if (id.empty() && senha.empty())
+            return response(400, "Senha obrigatoria");
+
+        try {
+            Usuario usuario(id, nome, email, "comum");
+            bool ok = id.empty()
+                        ? usuarios.adicionar(usuario, senha)
+                        : usuarios.atualizar(usuario, senha);
+            if (!ok) return response(id.empty() ? 409 : 404, "Nao foi possivel salvar o usuario");
+            return response(200);
+        } catch (const sql::SQLException& e) {
+            return response(409, e.what());
+        }
+    });
+
+    CROW_ROUTE(app, "/api/usuarios-delete").methods(HTTPMethod::POST)([this](const request& req){
+        auto sessao = auth.obterSessao(req);
+        if (!sessao) return response(401);
+        if (sessao->tipo != "admin") return response(403);
+
+        rvalue json = load(req.body);
+        if (!json || !json.has("id")) return response(400, "ID nao informado");
+
+        string id = json["id"].s();
+        if (id.empty()) return response(400, "ID nao informado");
+        if (id == sessao->id)
+            return response(409, "Nao e possivel excluir o usuario autenticado");
+
+        try {
+            if (!usuarios.existe(id)) return response(404, "Usuario nao encontrado");
+            if (usuarios.remover(id)) return response(200);
+            return response(500, "Nao foi possivel excluir o usuario");
+        } catch (const sql::SQLException& e) {
+            return response(409, e.what());
+        }
     });
 
 
